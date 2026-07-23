@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "341974253174",
+    "project_id": "institution-account",
+    "storage_bucket": "institution-account.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341974253174:android:40d101de66d8dc1fe52957",
+        "android_client_info": {
+          "package_name": "com.example.institution_account"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3DtXV9qhqRk06InBBC9PVxbFem4X6Y8Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

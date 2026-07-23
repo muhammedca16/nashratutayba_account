@@ -1,0 +1,95 @@
+lib
+├── app
+│   ├── app.dart
+│   ├── app_colors.dart
+│   ├── app_router.dart
+│   └── app_theme.dart
+├── core
+│   ├── constants
+│   ├── helpers
+│   │   └── validators.dart
+│   ├── services
+│   ├── theme
+│   │   ├── app_radius.dart
+│   │   ├── app_shadows.dart
+│   │   └── app_spacing.dart
+│   └── widgets
+│       ├── primary_button.dart
+│       └── primary_textfield.dart
+├── features
+│   ├── authentication
+│   │   ├── data
+│   │   │   └── repositories
+│   │   │       └── auth_repository.dart
+│   │   ├── presentation
+│   │   │   ├── pages
+│   │   │   │   ├── auth_gate.dart
+│   │   │   │   ├── forgot_password_page.dart
+│   │   │   │   ├── login_page.dart
+│   │   │   │   └── signup_page.dart
+│   │   │   └── widgets
+│   │   │       ├── auth_footer.dart
+│   │   │       ├── auth_header.dart
+│   │   │       ├── auth_text_field.dart
+│   │   │       └── password_field.dart
+│   │   └── providers
+│   │       ├── auth_controller.dart
+│   │       ├── auth_provider.dart
+│   │       └── current_user_provider.dart
+│   ├── home
+│   │   └── presentation
+│   │       ├── pages
+│   │       │   └── home_page.dart
+│   │       └── widgets
+│   │           ├── home_header.dart
+│   │           ├── program_card.dart
+│   │           ├── program_carousel.dart
+│   │           ├── quick_action_card.dart
+│   │           ├── quick_actions.dart
+│   │           ├── recent_transaction.dart
+│   │           └── recent_transaction_tile.dart
+│   ├── institution
+│   │   ├── data
+│   │   │   └── repositories
+│   │   │       └── institution_repository.dart
+│   │   └── providers
+│   │       ├── institution_provider.dart
+│   │       └── institution_repository_provider.dart
+│   ├── programs
+│   │   ├── data
+│   │   │   └── repositories
+│   │   │       └── program_repository.dart
+│   │   ├── presentation
+│   │   │   ├── pages
+│   │   │   │   └── add_program_page.dart
+│   │   │   ├── program_details_page.dart
+│   │   │   └── widgets
+│   │   │       ├── dashboard_action_card.dart
+│   │   │       └── program_dashboard_actions.dart
+│   │   └── providers
+│   │       ├── current_program_provider.dart
+│   │       ├── program_provider.dart
+│   │       └── program_repository_provider.dart
+│   ├── splash
+│   │   └── presentation
+│   │       └── pages
+│   │           └── splash_page.dart
+│   └── transactions
+│       ├── data
+│       │   └── repositories
+│       │       └── transaction_repository.dart
+│       ├── models
+│       │   └── transaction_type.dart
+│       ├── presentation
+│       │   └── pages
+│       │       └── add_transaction_page.dart
+│       └── providers
+│           ├── transaction_provider.dart
+│           └── transaction_repository_provider.dart
+├── firebase_options.dart
+├── main.dart
+└── models
+    ├── institution_model.dart
+    ├── program_model.dart
+    ├── transaction_model.dart
+    └── user_model.dart
