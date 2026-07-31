@@ -39,21 +39,12 @@ class QuickActionCard extends StatelessWidget {
               CircleAvatar(
                 radius: 24,
                 backgroundColor: color.withValues(alpha: .12),
-                child: Icon(
-                  icon,
-                  color: color,
-                  size: 28,
-                ),
+                child: Icon(icon, color: color, size: 28),
               ),
 
               const SizedBox(height: 12),
 
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
             ],
           ),
         ),

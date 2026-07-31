@@ -23,9 +23,7 @@ class _SplashPageState extends State<SplashPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Widget Test"),
-      ),
+      appBar: AppBar(title: const Text("Widget Test")),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(

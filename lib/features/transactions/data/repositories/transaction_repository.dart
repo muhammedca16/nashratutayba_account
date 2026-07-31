@@ -19,7 +19,7 @@ class TransactionRepository {
   }
 
   // ===========================
-  // ADD TRANSACTION
+  // ADD / RESTORE TRANSACTION
   // ===========================
 
   Future<void> addTransaction({
@@ -41,13 +41,11 @@ class TransactionRepository {
       double income = (data['income'] ?? 0).toDouble();
       double expense = (data['expense'] ?? 0).toDouble();
 
-      final transactionRef =
-          programRef.collection('transactions').doc();
+      final transactionRef = transaction.id.isNotEmpty
+          ? programRef.collection('transactions').doc(transaction.id)
+          : programRef.collection('transactions').doc();
 
-      trx.set(
-        transactionRef,
-        transaction.toMap(),
-      );
+      trx.set(transactionRef, transaction.toMap());
 
       if (transaction.type == TransactionType.income) {
         income += transaction.amount;
@@ -59,6 +57,7 @@ class TransactionRepository {
         'income': income,
         'expense': expense,
         'balance': income - expense,
+        'updatedAt': Timestamp.now(),
       });
     });
   }
@@ -71,23 +70,12 @@ class TransactionRepository {
     required String institutionId,
     required String programId,
   }) {
-    return _collection(
-      institutionId,
-      programId,
-    )
-        .orderBy(
-          'dateTime',
-          descending: true,
-        )
+    return _collection(institutionId, programId)
+        .orderBy('transactionDate', descending: true)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
-              .map(
-                (doc) => TransactionModel.fromMap(
-                  doc.id,
-                  doc.data(),
-                ),
-              )
+              .map((doc) => TransactionModel.fromMap(doc.id, doc.data()))
               .toList(),
         );
   }
@@ -108,10 +96,9 @@ class TransactionRepository {
         .collection('programs')
         .doc(programId);
 
-    final transactionRef =
-        programRef.collection('transactions').doc(
-              oldTransaction.id,
-            );
+    final transactionRef = programRef
+        .collection('transactions')
+        .doc(oldTransaction.id);
 
     await _firestore.runTransaction((trx) async {
       final snapshot = await trx.get(programRef);
@@ -139,12 +126,10 @@ class TransactionRepository {
         'income': income,
         'expense': expense,
         'balance': income - expense,
+        'updatedAt': Timestamp.now(),
       });
 
-      trx.update(
-        transactionRef,
-        newTransaction.toMap(),
-      );
+      trx.update(transactionRef, newTransaction.toMap());
     });
   }
 
@@ -163,10 +148,9 @@ class TransactionRepository {
         .collection('programs')
         .doc(programId);
 
-    final transactionRef =
-        programRef.collection('transactions').doc(
-              transaction.id,
-            );
+    final transactionRef = programRef
+        .collection('transactions')
+        .doc(transaction.id);
 
     await _firestore.runTransaction((trx) async {
       final snapshot = await trx.get(programRef);
@@ -186,9 +170,42 @@ class TransactionRepository {
         'income': income,
         'expense': expense,
         'balance': income - expense,
+        'updatedAt': Timestamp.now(),
       });
 
       trx.delete(transactionRef);
     });
+  }
+
+  Stream<List<TransactionModel>> getRecentTransactions({
+    required String institutionId,
+    int limit = 5,
+  }) {
+    return _firestore
+        .collectionGroup('transactions')
+        .where('institutionId', isEqualTo: institutionId)
+        .orderBy('transactionDate', descending: true)
+        .limit(limit)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => TransactionModel.fromMap(doc.id, doc.data()))
+              .toList(),
+        );
+  }
+
+  Stream<List<TransactionModel>> getAllTransactions({
+    required String institutionId,
+  }) {
+    return _firestore
+        .collectionGroup('transactions')
+        .where('institutionId', isEqualTo: institutionId)
+        .orderBy('transactionDate', descending: true)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => TransactionModel.fromMap(doc.id, doc.data()))
+              .toList(),
+        );
   }
 }

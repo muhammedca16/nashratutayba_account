@@ -1,5 +1,1 @@
-enum TransactionFilter {
-  all,
-  income,
-  expense,
-}
+enum TransactionFilter { all, income, expense }

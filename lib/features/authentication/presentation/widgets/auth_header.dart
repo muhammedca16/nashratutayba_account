@@ -4,11 +4,7 @@ class AuthHeader extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const AuthHeader({
-    super.key,
-    required this.title,
-    required this.subtitle,
-  });
+  const AuthHeader({super.key, required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -16,20 +12,14 @@ class AuthHeader extends StatelessWidget {
       children: [
         const CircleAvatar(
           radius: 45,
-          child: Icon(
-            Icons.account_balance,
-            size: 45,
-          ),
+          child: Icon(Icons.account_balance, size: 45),
         ),
 
         const SizedBox(height: 24),
 
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
         ),
 
         const SizedBox(height: 8),
@@ -37,10 +27,7 @@ class AuthHeader extends StatelessWidget {
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: Colors.grey.shade600,
-            fontSize: 16,
-          ),
+          style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
         ),
       ],
     );

@@ -10,17 +10,13 @@ class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({super.key});
 
   @override
-  State<ForgotPasswordPage> createState() =>
-      _ForgotPasswordPageState();
+  State<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
 }
 
-class _ForgotPasswordPageState
-    extends State<ForgotPasswordPage> {
-
+class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final _formKey = GlobalKey<FormState>();
 
-  final emailController =
-      TextEditingController();
+  final emailController = TextEditingController();
 
   @override
   void dispose() {
@@ -30,31 +26,23 @@ class _ForgotPasswordPageState
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
-
       appBar: AppBar(),
 
       body: SafeArea(
-
         child: SingleChildScrollView(
-
           padding: const EdgeInsets.all(24),
 
           child: Form(
-
             key: _formKey,
 
             child: Column(
-
               children: [
-
                 const SizedBox(height: 30),
 
                 const AuthHeader(
                   title: "Forgot Password",
-                  subtitle:
-                      "Enter your registered email address.",
+                  subtitle: "Enter your registered email address.",
                 ),
 
                 const SizedBox(height: 40),
@@ -62,8 +50,7 @@ class _ForgotPasswordPageState
                 PrimaryTextField(
                   controller: emailController,
                   label: "Email",
-                  prefixIcon:
-                      Icons.email_outlined,
+                  prefixIcon: Icons.email_outlined,
                   validator: Validators.email,
                 ),
 
@@ -73,21 +60,11 @@ class _ForgotPasswordPageState
                   text: "Send Reset Link",
                   icon: Icons.send,
                   onPressed: () {
-
-                    if (_formKey.currentState!
-                        .validate()) {
-
-                      ScaffoldMessenger.of(context)
-                          .showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            "Reset link sent (Demo)",
-                          ),
-                        ),
+                    if (_formKey.currentState!.validate()) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Reset link sent (Demo)")),
                       );
-
                     }
-
                   },
                 ),
 
@@ -97,7 +74,6 @@ class _ForgotPasswordPageState
                   },
                   child: const Text("Back to Login"),
                 ),
-
               ],
             ),
           ),

@@ -5,10 +5,7 @@ import 'quick_action_card.dart';
 class QuickActions extends StatelessWidget {
   final VoidCallback onProgramsTap;
 
-  const QuickActions({
-    super.key,
-    required this.onProgramsTap,
-  });
+  const QuickActions({super.key, required this.onProgramsTap});
 
   @override
   Widget build(BuildContext context) {
@@ -17,10 +14,8 @@ class QuickActions extends StatelessWidget {
 
       child: Column(
         children: [
-
           Row(
             children: [
-
               QuickActionCard(
                 icon: Icons.add_circle,
                 title: "Income",
@@ -36,7 +31,6 @@ class QuickActions extends StatelessWidget {
                 color: Colors.red,
                 onTap: () {},
               ),
-
             ],
           ),
 
@@ -44,13 +38,12 @@ class QuickActions extends StatelessWidget {
 
           Row(
             children: [
-
               QuickActionCard(
-  icon: Icons.folder_copy,
-  title: "Programs",
-  color: Colors.blue,
-  onTap: onProgramsTap,
-),
+                icon: Icons.folder_copy,
+                title: "Programs",
+                color: Colors.blue,
+                onTap: onProgramsTap,
+              ),
 
               const SizedBox(width: 16),
 
@@ -60,10 +53,8 @@ class QuickActions extends StatelessWidget {
                 color: Colors.orange,
                 onTap: () {},
               ),
-
             ],
           ),
-
         ],
       ),
     );

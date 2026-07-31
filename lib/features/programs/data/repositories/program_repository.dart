@@ -14,17 +14,54 @@ class ProgramRepository {
         .doc(institutionId)
         .collection('programs')
         .add({
-      'name': name,
-      'description': description,
-      'income': 0,
-      'expense': 0,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+          'name': name,
+          'description': description,
+          'income': 0,
+          'expense': 0,
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
   }
 
-  Stream<List<ProgramModel>> getPrograms(
-    String institutionId,
-  ) {
+  Future<void> updateProgram({
+    required String institutionId,
+    required ProgramModel program,
+  }) async {
+    await _firestore
+        .collection('institutions')
+        .doc(institutionId)
+        .collection('programs')
+        .doc(program.id)
+        .update({
+          'name': program.name,
+          'description': program.description,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+  }
+
+  Future<void> deleteProgram({
+    required String institutionId,
+    required String programId,
+  }) async {
+    final programRef = _firestore
+        .collection('institutions')
+        .doc(institutionId)
+        .collection('programs')
+        .doc(programId);
+
+    final transactions = await programRef
+        .collection('transactions')
+        .limit(1)
+        .get();
+
+    if (transactions.docs.isNotEmpty) {
+      throw Exception('Cannot delete a program that contains transactions.');
+    }
+
+    await programRef.delete();
+  }
+
+  Stream<List<ProgramModel>> getPrograms(String institutionId) {
     return _firestore
         .collection('institutions')
         .doc(institutionId)
@@ -33,12 +70,7 @@ class ProgramRepository {
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
-              .map(
-                (doc) => ProgramModel.fromMap(
-                  doc.id,
-                  doc.data(),
-                ),
-              )
+              .map((doc) => ProgramModel.fromMap(doc.id, doc.data()))
               .toList(),
         );
   }
@@ -53,11 +85,6 @@ class ProgramRepository {
         .collection('programs')
         .doc(programId)
         .snapshots()
-        .map(
-          (doc) => ProgramModel.fromMap(
-            doc.id,
-            doc.data()!,
-          ),
-        );
+        .map((doc) => ProgramModel.fromMap(doc.id, doc.data()!));
   }
 }

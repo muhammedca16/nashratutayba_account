@@ -6,95 +6,80 @@ import 'program_card.dart';
 class ProgramCarousel extends StatefulWidget {
   final List<ProgramModel> programs;
 
-  const ProgramCarousel({
-    super.key,
-    required this.programs,
-  });
+  const ProgramCarousel({super.key, required this.programs});
 
   @override
   State<ProgramCarousel> createState() => _ProgramCarouselState();
 }
 
 class _ProgramCarouselState extends State<ProgramCarousel> {
+  late final PageController _controller;
 
   int currentPage = 0;
 
   @override
-  Widget build(BuildContext context) {
+  void initState() {
+    super.initState();
 
+    _controller = PageController(viewportFraction: .86);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       children: [
-
         SizedBox(
-          height: 320,
-
+          height: 250,
           child: PageView.builder(
-
+            controller: _controller,
+            padEnds: false,
             itemCount: widget.programs.length,
-
-            onPageChanged: (index){
-
+            onPageChanged: (index) {
               setState(() {
-
                 currentPage = index;
-
               });
-
             },
-
-            itemBuilder: (context,index){
-
-              return ProgramCard(
-                program: widget.programs[index],
+            itemBuilder: (context, index) {
+              return Padding(
+                padding: const EdgeInsets.only(left: 20, right: 8),
+                child: AnimatedScale(
+                  duration: const Duration(milliseconds: 250),
+                  scale: currentPage == index ? 1 : .96,
+                  child: ProgramCard(program: widget.programs[index]),
+                ),
               );
-
             },
-
           ),
         ),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 18),
 
         Row(
-
           mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(widget.programs.length, (index) {
+            final selected = currentPage == index;
 
-          children: List.generate(
-
-            widget.programs.length,
-
-            (index){
-
-              return AnimatedContainer(
-
-                duration: const Duration(milliseconds: 250),
-
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-
-                width: currentPage==index ? 24 : 8,
-
-                height: 8,
-
-                decoration: BoxDecoration(
-
-                  color: currentPage==index
-                      ? Theme.of(context).colorScheme.primary
-                      : Colors.grey.shade400,
-
-                  borderRadius: BorderRadius.circular(10),
-
-                ),
-
-              );
-
-            },
-
-          ),
-
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: selected ? 18 : 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: selected
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(20),
+              ),
+            );
+          }),
         ),
-
       ],
     );
-
   }
 }

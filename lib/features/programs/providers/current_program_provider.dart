@@ -4,14 +4,13 @@ import 'package:institution_account/features/authentication/providers/current_us
 import '../../../models/program_model.dart';
 import 'program_repository_provider.dart';
 
-final currentProgramProvider =
-    StreamProvider.family<ProgramModel, String>((ref, programId) {
+final currentProgramProvider = StreamProvider.family<ProgramModel, String>((
+  ref,
+  programId,
+) {
   final uid = ref.read(currentUserProvider)!.uid;
 
   final repo = ref.read(programRepositoryProvider);
 
-  return repo.getProgram(
-    institutionId: uid,
-    programId: programId,
-  );
+  return repo.getProgram(institutionId: uid, programId: programId);
 });

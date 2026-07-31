@@ -13,8 +13,7 @@ class Validators {
       return 'Email is required';
     }
 
-    final emailRegex =
-        RegExp(r'^[^@]+@[^@]+\.[^@]+');
+    final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
 
     if (!emailRegex.hasMatch(value.trim())) {
       return 'Enter a valid email';
@@ -35,10 +34,7 @@ class Validators {
     return null;
   }
 
-  static String? confirmPassword(
-      String? value,
-      String password,
-      ) {
+  static String? confirmPassword(String? value, String password) {
     if (value == null || value.isEmpty) {
       return 'Confirm your password';
     }

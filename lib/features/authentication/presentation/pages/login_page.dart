@@ -18,7 +18,6 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class _LoginPageState extends ConsumerState<LoginPage> {
-
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _formKey = GlobalKey<FormState>();
@@ -42,27 +41,25 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           child: Form(
             key: _formKey,
             child: Column(
-            
               children: [
-            
                 const SizedBox(height: 50),
-            
+
                 const AuthHeader(
                   title: "Institution Account",
                   subtitle: "Manage Institution Programs & Accounts",
                 ),
-            
+
                 const SizedBox(height: 40),
-            
+
                 PrimaryTextField(
                   controller: _email,
                   label: "Email",
                   prefixIcon: Icons.email_outlined,
                   validator: Validators.email,
                 ),
-            
+
                 const SizedBox(height: 20),
-            
+
                 PrimaryTextField(
                   controller: _password,
                   label: "Password",
@@ -70,63 +67,59 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   prefixIcon: Icons.lock_outline,
                   validator: Validators.password,
                 ),
-            
+
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: (){
+                    onPressed: () {
                       context.push('/forgot-password');
                     },
                     child: const Text("Forgot Password?"),
                   ),
                 ),
-            
+
                 const SizedBox(height: 20),
-            
+
                 PrimaryButton(
-  text: loading ? "Logging in..." : "Login",
-  icon: Icons.login,
-  onPressed: loading
-      ? null
-      : () async {
+                  text: loading ? "Logging in..." : "Login",
+                  icon: Icons.login,
+                  onPressed: loading
+                      ? null
+                      : () async {
+                          if (!_formKey.currentState!.validate()) {
+                            return;
+                          }
 
-          if (!_formKey.currentState!.validate()) {
-            return;
-          }
+                          try {
+                            await ref
+                                .read(authControllerProvider.notifier)
+                                .signIn(
+                                  email: _email.text.trim(),
+                                  password: _password.text.trim(),
+                                );
 
-          try {
-            await ref
-                .read(authControllerProvider.notifier)
-                .signIn(
-                  email: _email.text.trim(),
-                  password: _password.text.trim(),
-                );
+                            if (!mounted) return;
 
-            if (!mounted) return;
+                            context.go('/home');
+                          } catch (e) {
+                            if (!mounted) return;
 
-            context.go('/home');
-          } catch (e) {
-            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(e.toString())),
+                            );
+                          }
+                        },
+                ),
 
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(e.toString()),
-              ),
-            );
-          }
-        },
-),
-            
                 const SizedBox(height: 30),
-            
+
                 AuthFooter(
                   text: "New Institution? ",
                   buttonText: "Create Account",
-                  onPressed: (){
+                  onPressed: () {
                     context.push('/signup');
                   },
                 ),
-            
               ],
             ),
           ),

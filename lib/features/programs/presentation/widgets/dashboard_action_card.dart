@@ -22,16 +22,10 @@ class DashboardActionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: 24,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: 24),
             child: Column(
               children: [
-                Icon(
-                  icon,
-                  color: color,
-                  size: 32,
-                ),
+                Icon(icon, color: color, size: 32),
                 const SizedBox(height: 10),
                 Text(title),
               ],

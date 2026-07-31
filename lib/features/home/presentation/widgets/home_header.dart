@@ -1,99 +1,146 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class HomeHeader extends StatelessWidget {
+import '../../../../app/app_colors.dart';
+import '../../../../core/services/local_user_service.dart';
+import '../../../institution/providers/institution_provider.dart';
+
+class HomeHeader extends ConsumerStatefulWidget {
   const HomeHeader({super.key});
 
   @override
+  ConsumerState<HomeHeader> createState() => _HomeHeaderState();
+}
+
+class _HomeHeaderState extends ConsumerState<HomeHeader> {
+  String _deviceUser = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDeviceUser();
+  }
+
+  Future<void> _loadDeviceUser() async {
+    final name = await LocalUserService().getName();
+
+    if (!mounted) return;
+
+    setState(() {
+      _deviceUser = name ?? '';
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(30),
-          bottomRight: Radius.circular(30),
-        ),
+    final institution = ref.watch(institutionProvider);
+
+    return institution.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(24),
+        child: LinearProgressIndicator(),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          /// Top Row
-          Row(
+      error: (_, __) => const SizedBox(),
+      data: (institution) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+          child: Column(
             children: [
-              const Icon(
-                Icons.menu,
-                color: Colors.white,
+              Row(
+                children: [
+                  Builder(
+                    builder: (context) {
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () {
+                          Scaffold.of(context).openDrawer();
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(Icons.menu_rounded, size: 22),
+                        ),
+                      );
+                    },
+                  ),
+
+                  const Spacer(),
+
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () {
+                      context.push('/institution-settings');
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(Icons.settings_outlined, size: 22),
+                    ),
+                  ),
+                ],
               ),
 
-              const Spacer(),
+              const SizedBox(height: 22),
 
-              IconButton(
-                onPressed: () {},
-                icon: const Icon(
-                  Icons.notifications_none,
-                  color: Colors.white,
-                ),
-              ),
+              Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: .10),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: const Icon(
+                      Icons.account_balance,
+                      color: AppColors.primary,
+                      size: 28,
+                    ),
+                  ),
 
-              const CircleAvatar(
-                radius: 18,
-                child: Icon(Icons.person),
+                  const SizedBox(width: 16),
+
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          institution.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+
+                        const SizedBox(height: 4),
+
+                        Text(
+                          _deviceUser.isEmpty
+                              ? "Welcome"
+                              : "Welcome, $_deviceUser",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-
-          const SizedBox(height: 25),
-
-          const Text(
-            "Assalamu Alaikum",
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 16,
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          const Text(
-            "Noorul Huda Masjid Committee",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .15),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Row(
-              children: [
-                Icon(
-                  Icons.person_outline,
-                  color: Colors.white,
-                ),
-
-                SizedBox(width: 10),
-
-                Text(
-                  "Current User : Muhammad",
-                  style: TextStyle(
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 20),
-        ],
-      ),
+        );
+      },
     );
   }
 }

@@ -48,30 +48,26 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             key: _formKey,
             child: Column(
               children: [
-            
                 const SizedBox(height: 20),
-            
+
                 const AuthHeader(
                   title: "Create Institution",
                   subtitle:
                       "Register your institution to manage programs and accounts.",
                 ),
-            
+
                 const SizedBox(height: 40),
-            
+
                 PrimaryTextField(
                   controller: institutionController,
                   label: "Institution Name",
                   prefixIcon: Icons.account_balance,
                   validator: (value) =>
-    Validators.requiredField(
-      value,
-      "Institution Name",
-    ),
+                      Validators.requiredField(value, "Institution Name"),
                 ),
-            
+
                 const SizedBox(height: 20),
-            
+
                 PrimaryTextField(
                   controller: phoneController,
                   label: "Phone Number",
@@ -79,9 +75,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                   prefixIcon: Icons.phone,
                   validator: Validators.phone,
                 ),
-            
+
                 const SizedBox(height: 20),
-            
+
                 PrimaryTextField(
                   controller: emailController,
                   label: "Email",
@@ -89,9 +85,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                   prefixIcon: Icons.email_outlined,
                   validator: Validators.email,
                 ),
-            
+
                 const SizedBox(height: 20),
-            
+
                 PrimaryTextField(
                   controller: passwordController,
                   label: "Password",
@@ -99,62 +95,62 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                   prefixIcon: Icons.lock_outline,
                   validator: Validators.password,
                 ),
-            
+
                 const SizedBox(height: 20),
-            
+
                 PrimaryTextField(
                   controller: confirmPasswordController,
                   label: "Confirm Password",
                   obscureText: true,
                   prefixIcon: Icons.lock_outline,
-                  validator: (value) =>
-    Validators.confirmPassword(
-      value,
-      passwordController.text,
-    ),
+                  validator: (value) => Validators.confirmPassword(
+                    value,
+                    passwordController.text,
+                  ),
                 ),
-            
+
                 const SizedBox(height: 30),
-            
+
                 PrimaryButton(
                   text: loading ? "Creating..." : "Create Institution",
                   icon: Icons.business,
                   onPressed: loading
-    ? null
-    : () async {
-        if (!_formKey.currentState!.validate()) return;
+                      ? null
+                      : () async {
+                          if (!_formKey.currentState!.validate()) return;
 
-        try {
-          await ref.read(authControllerProvider.notifier).signUp(
-  institutionName: institutionController.text.trim(),
-  phone: phoneController.text.trim(),
-  email: emailController.text.trim(),
-  password: passwordController.text.trim(),
-);
+                          try {
+                            await ref
+                                .read(authControllerProvider.notifier)
+                                .signUp(
+                                  institutionName: institutionController.text
+                                      .trim(),
+                                  phone: phoneController.text.trim(),
+                                  email: emailController.text.trim(),
+                                  password: passwordController.text.trim(),
+                                );
 
-          if (!mounted) return;
+                            if (!mounted) return;
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Account created successfully!"),
-            ),
-          );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Account created successfully!"),
+                              ),
+                            );
 
-          context.pop(); // Go back to Login
-        } catch (e) {
-          if (!mounted) return;
+                            context.pop(); // Go back to Login
+                          } catch (e) {
+                            if (!mounted) return;
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(e.toString()),
-            ),
-          );
-        }
-      },
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(e.toString())),
+                            );
+                          }
+                        },
                 ),
-            
+
                 const SizedBox(height: 20),
-            
+
                 AuthFooter(
                   text: "Already have an account? ",
                   buttonText: "Login",

@@ -1,7 +1,1 @@
-enum DateFilter {
-  all,
-  today,
-  week,
-  month,
-  year,
-}
+enum DateFilter { all, today, week, month, year }

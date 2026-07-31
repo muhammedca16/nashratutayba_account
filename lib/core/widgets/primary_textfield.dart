@@ -46,11 +46,8 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
       decoration: InputDecoration(
         labelText: widget.label,
         hintText: widget.hint,
-        prefixIcon:
-            widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -59,11 +56,7 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
         ),
         suffixIcon: widget.obscureText
             ? IconButton(
-                icon: Icon(
-                  _obscure
-                      ? Icons.visibility_off
-                      : Icons.visibility,
-                ),
+                icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
                 onPressed: () {
                   setState(() {
                     _obscure = !_obscure;

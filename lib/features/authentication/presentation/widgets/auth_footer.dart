@@ -19,10 +19,7 @@ class AuthFooter extends StatelessWidget {
       children: [
         Text(text),
 
-        TextButton(
-          onPressed: onPressed,
-          child: Text(buttonText),
-        )
+        TextButton(onPressed: onPressed, child: Text(buttonText)),
       ],
     );
   }

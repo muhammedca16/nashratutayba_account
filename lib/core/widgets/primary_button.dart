@@ -19,7 +19,7 @@ class PrimaryButton extends StatelessWidget {
     this.backgroundColor,
     this.foregroundColor,
     this.height = 56,
-    this.borderRadius = 16,
+    this.borderRadius = 18,
   });
 
   @override
@@ -33,10 +33,8 @@ class PrimaryButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           elevation: 0,
-          backgroundColor:
-              backgroundColor ?? theme.colorScheme.primary,
-          foregroundColor:
-              foregroundColor ?? Colors.white,
+          backgroundColor: backgroundColor ?? theme.colorScheme.primary,
+          foregroundColor: foregroundColor ?? Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borderRadius),
           ),
@@ -60,7 +58,7 @@ class PrimaryButton extends StatelessWidget {
                   Text(
                     text,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
