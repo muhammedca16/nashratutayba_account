@@ -72,19 +72,6 @@ class ProgramDashboardActions extends StatelessWidget {
                 },
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: DashboardActionCard(
-                icon: Icons.picture_as_pdf,
-                title: "PDF Report",
-                color: Colors.deepPurple,
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('PDF Export coming soon')),
-                  );
-                },
-              ),
-            ),
           ],
         ),
       ],

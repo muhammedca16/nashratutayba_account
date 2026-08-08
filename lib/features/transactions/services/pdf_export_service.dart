@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -16,21 +17,29 @@ class PdfExportService {
   }) async {
     final pdf = pw.Document();
 
+    // 1. Load a custom font that supports Malayalam & Unicode characters
+    // (Make sure to add a font like NotoSansMalayalam.ttf to your pubspec.yaml assets)
+    pw.Font? customFont;
+    try {
+      final fontData = await rootBundle.load("assets/fonts/NotoSansMalayalam-Regular.ttf");
+      customFont = pw.Font.ttf(fontData);
+    } catch (_) {
+      // Fallback if font asset is missing
+      customFont = null; 
+    }
+
     final dateFormat = DateFormat('dd MMM yyyy, hh:mm a');
     final generatedAt = dateFormat.format(DateTime.now());
-
-    final incomeTransactions = transactions
-    .where((t) => t.type == TransactionType.income)
-    .toList();
-
-final expenseTransactions = transactions
-    .where((t) => t.type == TransactionType.expense)
-    .toList();
 
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(32),
+        // Apply the custom font globally to the theme so Malayalam and symbols render
+        theme: pw.ThemeData.withFont(
+          base: customFont,
+          bold: customFont,
+        ),
         header: (pw.Context context) {
           return pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -184,48 +193,121 @@ final expenseTransactions = transactions
             ),
             pw.SizedBox(height: 20),
             pw.Text(
-  'Income Transactions (${incomeTransactions.length})',
-  style: pw.TextStyle(
-    fontSize: 15,
-    fontWeight: pw.FontWeight.bold,
-    color: PdfColors.green700,
-  ),
-),
-
-pw.SizedBox(height: 8),
-
-if (incomeTransactions.isEmpty)
-  pw.Text("No income transactions")
-else
-  ...incomeTransactions.map(
-    (t) => _transactionCard(
-      t,
-      PdfColors.green700,
-    ),
-  ),
-
-pw.SizedBox(height: 20),
-
-pw.Text(
-  'Expense Transactions (${expenseTransactions.length})',
-  style: pw.TextStyle(
-    fontSize: 15,
-    fontWeight: pw.FontWeight.bold,
-    color: PdfColors.red700,
-  ),
-),
-
-pw.SizedBox(height: 8),
-
-if (expenseTransactions.isEmpty)
-  pw.Text("No expense transactions")
-else
-  ...expenseTransactions.map(
-    (t) => _transactionCard(
-      t,
-      PdfColors.red700,
-    ),
-  ),
+              'Transactions (${transactions.length})',
+              style: pw.TextStyle(
+                fontSize: 15,
+                fontWeight: pw.FontWeight.bold,
+                color: PdfColors.black,
+              ),
+            ),
+            pw.SizedBox(height: 8),
+            if (transactions.isEmpty)
+              pw.Text("No transactions found")
+            else
+              pw.Table(
+                border: pw.TableBorder.all(color: PdfColors.grey400),
+                columnWidths: {
+                  0: const pw.FlexColumnWidth(1.5),
+                  1: const pw.FlexColumnWidth(2.5),
+                  2: const pw.FlexColumnWidth(1.2),
+                  3: const pw.FlexColumnWidth(1.2),
+                },
+                children: [
+                  pw.TableRow(
+                    decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                    children: [
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          'Date',
+                          style: pw.TextStyle(
+                            fontWeight: pw.FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          'Description',
+                          style: pw.TextStyle(
+                            fontWeight: pw.FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          'Income',
+                          style: pw.TextStyle(
+                            fontWeight: pw.FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          'Expense',
+                          style: pw.TextStyle(
+                            fontWeight: pw.FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  ...transactions.map((t) {
+                    final isIncome = t.type == TransactionType.income;
+                    final formattedDate =
+                        DateFormat("dd MMM yyyy\nhh:mm a").format(t.transactionDate);
+                    final description =
+                        '${t.reason.isEmpty ? "-" : t.reason}\nBy: ${t.addedByName}';
+                    return pw.TableRow(
+                      decoration: const pw.BoxDecoration(),
+                      children: [
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text(
+                            formattedDate,
+                            style: const pw.TextStyle(fontSize: 10),
+                          ),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text(
+                            description,
+                            style: const pw.TextStyle(fontSize: 10),
+                          ),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text(
+                            isIncome ? 'Rs. ${t.amount.toStringAsFixed(2)}' : '', // Changed from ₹ to Rs.
+                            style: pw.TextStyle(
+                              color: isIncome ? PdfColors.green700 : PdfColors.black,
+                              fontWeight: isIncome ? pw.FontWeight.bold : pw.FontWeight.normal,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text(
+                            !isIncome ? 'Rs. ${t.amount.toStringAsFixed(2)}' : '', // Changed from ₹ to Rs.
+                            style: pw.TextStyle(
+                              color: !isIncome ? PdfColors.red700 : PdfColors.black,
+                              fontWeight: !isIncome ? pw.FontWeight.bold : pw.FontWeight.normal,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
+                ],
+              ),
           ];
         },
       ),
@@ -233,75 +315,4 @@ else
 
     return pdf.save();
   }
-}
-
-pw.Widget _transactionCard(
-  TransactionModel t,
-  PdfColor color,
-) {
-  return pw.Container(
-    margin: const pw.EdgeInsets.only(bottom: 10),
-    padding: const pw.EdgeInsets.all(10),
-    decoration: pw.BoxDecoration(
-      border: pw.Border.all(
-        color: PdfColors.grey300,
-      ),
-      borderRadius: pw.BorderRadius.circular(6),
-    ),
-    child: pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Row(
-          mainAxisAlignment:
-              pw.MainAxisAlignment.spaceBetween,
-          children: [
-            pw.Text(
-              DateFormat(
-                "dd MMM yyyy",
-              ).format(t.transactionDate),
-            ),
-            pw.Text(
-              "₹${t.amount.toStringAsFixed(2)}",
-              style: pw.TextStyle(
-                color: color,
-                fontWeight: pw.FontWeight.bold,
-                fontSize: 13,
-              ),
-            ),
-          ],
-        ),
-
-        pw.SizedBox(height: 5),
-
-        pw.Text(
-          t.reason.isEmpty
-              ? "-"
-              : t.reason,
-          style: pw.TextStyle(
-            fontWeight: pw.FontWeight.bold,
-          ),
-        ),
-
-        pw.SizedBox(height: 3),
-
-        pw.Text(
-          "Added By : ${t.addedByName}",
-          style: const pw.TextStyle(
-            fontSize: 10,
-            color: PdfColors.grey700,
-          ),
-        ),
-
-        pw.Text(
-          DateFormat(
-            "hh:mm a",
-          ).format(t.transactionDate),
-          style: const pw.TextStyle(
-            fontSize: 10,
-            color: PdfColors.grey700,
-          ),
-        ),
-      ],
-    ),
-  );
 }

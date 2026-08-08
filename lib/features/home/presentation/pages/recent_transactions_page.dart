@@ -5,7 +5,6 @@ import 'package:institution_account/features/home/presentation/widgets/recent_tr
 import 'package:institution_account/features/home/presentation/widgets/recent_transaction_type_filter.dart';
 import 'package:institution_account/features/home/presentation/widgets/recent_transactions/recent_transaction_list.dart';
 import 'package:institution_account/features/home/presentation/widgets/recent_transactions/recent_transaction_search_bar.dart';
-import 'package:institution_account/models/recent_transaction_filter.dart';
 
 class RecentTransactionsPage extends StatelessWidget {
   const RecentTransactionsPage({super.key});

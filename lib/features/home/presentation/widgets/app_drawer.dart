@@ -14,7 +14,7 @@ class AppDrawer extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.account_balance, size: 50),
+                  Icon(Icons.account_balance, size: 40),
                   SizedBox(height: 16),
                   Text(
                     "Institution Account",

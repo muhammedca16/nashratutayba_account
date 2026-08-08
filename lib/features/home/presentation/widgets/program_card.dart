@@ -29,8 +29,10 @@ class ProgramCard extends StatelessWidget {
         padding: const EdgeInsets.all(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min, // Allows the card to wrap content height
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start, // Aligns icon properly if text wraps
               children: [
                 Container(
                   width: 48,
@@ -53,8 +55,7 @@ class ProgramCard extends StatelessWidget {
                     children: [
                       Text(
                         program.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        // Removed maxLines and overflow to let it wrap fully
                         style: const TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w700,
@@ -66,8 +67,7 @@ class ProgramCard extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 3),
                           child: Text(
                             program.description,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            // Removed maxLines and overflow to let it wrap fully
                             style: TextStyle(
                               fontSize: 13,
                               color: Colors.grey[600],
@@ -108,7 +108,7 @@ class ProgramCard extends StatelessWidget {
               ),
             ),
 
-            const Spacer(),
+            const SizedBox(height: 24), // Replaced Spacer() with a fixed spacing
 
             Row(
               children: [

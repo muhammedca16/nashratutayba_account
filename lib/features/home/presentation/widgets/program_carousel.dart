@@ -1,3 +1,4 @@
+import 'package:expandable_page_view/expandable_page_view.dart';
 import 'package:flutter/material.dart';
 import 'package:institution_account/models/program_model.dart';
 
@@ -20,7 +21,6 @@ class _ProgramCarouselState extends State<ProgramCarousel> {
   @override
   void initState() {
     super.initState();
-
     _controller = PageController(viewportFraction: .86);
   }
 
@@ -33,29 +33,28 @@ class _ProgramCarouselState extends State<ProgramCarousel> {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: 250,
-          child: PageView.builder(
-            controller: _controller,
-            padEnds: false,
-            itemCount: widget.programs.length,
-            onPageChanged: (index) {
-              setState(() {
-                currentPage = index;
-              });
-            },
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.only(left: 20, right: 8),
-                child: AnimatedScale(
-                  duration: const Duration(milliseconds: 250),
-                  scale: currentPage == index ? 1 : .96,
-                  child: ProgramCard(program: widget.programs[index]),
-                ),
-              );
-            },
-          ),
+        // 2. Replaced SizedBox and PageView.builder with ExpandablePageView.builder
+        ExpandablePageView.builder(
+          controller: _controller,
+          padEnds: false,
+          itemCount: widget.programs.length,
+          onPageChanged: (index) {
+            setState(() {
+              currentPage = index;
+            });
+          },
+          itemBuilder: (context, index) {
+            return Padding(
+              padding: const EdgeInsets.only(left: 20, right: 8),
+              child: AnimatedScale(
+                duration: const Duration(milliseconds: 250),
+                scale: currentPage == index ? 1 : .96,
+                child: ProgramCard(program: widget.programs[index]),
+              ),
+            );
+          },
         ),
 
         const SizedBox(height: 18),
