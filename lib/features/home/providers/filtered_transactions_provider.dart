@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:institution_account/features/transactions/models/transaction_type.dart';
 import 'package:institution_account/features/transactions/providers/all_transactions_provider.dart';
@@ -15,7 +14,6 @@ final filteredTransactionsProvider =
 
   final filter =
       ref.watch(recentTransactionFilterProvider);
-      debugPrint("Provider sort = ${filter.sort}");
   return transactionsAsync.when(
     loading: () => [],
 
@@ -52,6 +50,9 @@ if (filter.type != RecentTransactionType.all) {
 
       case RecentTransactionType.expense:
         return transaction.type == TransactionType.expense;
+
+      case RecentTransactionType.offer:
+        return transaction.type == TransactionType.offer;
 
       case RecentTransactionType.all:
         return true;

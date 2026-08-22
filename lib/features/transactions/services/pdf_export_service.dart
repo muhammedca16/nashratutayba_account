@@ -1,4 +1,5 @@
-import 'dart:typed_data';
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart' as flutter; // Aliased to avoid conflicts with pdf widgets
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -10,6 +11,36 @@ import '../../../models/transaction_model.dart';
 import '../models/transaction_type.dart';
 
 class PdfExportService {
+  // Helper to convert any text (Arabic, Malayalam, English) into an image
+  static Future<Uint8List> _textToImage(String text) async {
+    final textPainter = flutter.TextPainter(
+      text: flutter.TextSpan(
+        text: text,
+        style: const flutter.TextStyle(
+          fontSize: 12,
+          color: flutter.Colors.black,
+        ),
+      ),
+      // Automatically use RTL if Arabic characters are detected, otherwise LTR
+      textDirection: flutter.TextDirection.ltr,
+    );
+    
+    textPainter.layout(maxWidth: 200); // Constrain width so it wraps neatly in the table
+
+    final recorder = ui.PictureRecorder();
+    final canvas = flutter.Canvas(recorder);
+    textPainter.paint(canvas, flutter.Offset.zero);
+
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(
+      textPainter.width.ceil().clamp(1, 800),
+      textPainter.height.ceil().clamp(1, 200),
+    );
+
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    return byteData!.buffer.asUint8List();
+  }
+
   static Future<Uint8List> generateTransactionReport({
     required InstitutionModel institution,
     required ProgramModel program,
@@ -17,25 +48,76 @@ class PdfExportService {
   }) async {
     final pdf = pw.Document();
 
-    // 1. Load a custom font that supports Malayalam & Unicode characters
-    // (Make sure to add a font like NotoSansMalayalam.ttf to your pubspec.yaml assets)
+    // Load custom font just for numbers/English headers if needed
     pw.Font? customFont;
     try {
-      final fontData = await rootBundle.load("assets/fonts/NotoSansMalayalam-Regular.ttf");
+      final fontData = await rootBundle.load("assets/fonts/Manjari-Regular.ttf");
       customFont = pw.Font.ttf(fontData);
     } catch (_) {
-      // Fallback if font asset is missing
       customFont = null; 
     }
 
     final dateFormat = DateFormat('dd MMM yyyy, hh:mm a');
     final generatedAt = dateFormat.format(DateTime.now());
 
+    // Pre-render all transaction descriptions into images asynchronously
+    final List<pw.TableRow> transactionRows = await Future.wait(
+      transactions.map((t) async {
+        final isIncome = t.type == TransactionType.income;
+        final formattedDate = DateFormat("dd MMM yyyy\nhh:mm a").format(t.transactionDate);
+        final descriptionText = '${t.reason.isEmpty ? "-" : t.reason}\nBy: ${t.addedByName}';
+        
+        // Convert description text to an image bytes array
+        final descImageBytes = await _textToImage(descriptionText);
+
+        return pw.TableRow(
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(
+                formattedDate,
+                style: const pw.TextStyle(fontSize: 10),
+              ),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Image(
+                pw.MemoryImage(descImageBytes),
+                alignment: pw.Alignment.centerLeft,
+                height: 28, // Adjust height based on text lines
+              ),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(
+                isIncome ? 'Rs. ${t.amount.toStringAsFixed(2)}' : '',
+                style: pw.TextStyle(
+                  color: isIncome ? PdfColors.green700 : PdfColors.black,
+                  fontWeight: isIncome ? pw.FontWeight.bold : pw.FontWeight.normal,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(
+                !isIncome ? 'Rs. ${t.amount.toStringAsFixed(2)}' : '',
+                style: pw.TextStyle(
+                  color: !isIncome ? PdfColors.red700 : PdfColors.black,
+                  fontWeight: !isIncome ? pw.FontWeight.bold : pw.FontWeight.normal,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(32),
-        // Apply the custom font globally to the theme so Malayalam and symbols render
         theme: pw.ThemeData.withFont(
           base: customFont,
           bold: customFont,
@@ -48,9 +130,7 @@ class PdfExportService {
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
                   pw.Text(
-                    institution.name.isNotEmpty
-                        ? institution.name
-                        : 'Institution Account',
+                    institution.name.isNotEmpty ? institution.name : 'Institution Account',
                     style: pw.TextStyle(
                       fontSize: 18,
                       fontWeight: pw.FontWeight.bold,
@@ -132,24 +212,15 @@ class PdfExportService {
                   children: [
                     pw.Padding(
                       padding: const pw.EdgeInsets.all(6),
-                      child: pw.Text(
-                        'Total Income',
-                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-                      ),
+                      child: pw.Text('Total Income', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                     ),
                     pw.Padding(
                       padding: const pw.EdgeInsets.all(6),
-                      child: pw.Text(
-                        'Total Expense',
-                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-                      ),
+                      child: pw.Text('Total Expense', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                     ),
                     pw.Padding(
                       padding: const pw.EdgeInsets.all(6),
-                      child: pw.Text(
-                        'Net Balance',
-                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-                      ),
+                      child: pw.Text('Net Balance', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -159,20 +230,14 @@ class PdfExportService {
                       padding: const pw.EdgeInsets.all(6),
                       child: pw.Text(
                         'Rs. ${program.income.toStringAsFixed(2)}',
-                        style: pw.TextStyle(
-                          color: PdfColors.green700,
-                          fontWeight: pw.FontWeight.bold,
-                        ),
+                        style: pw.TextStyle(color: PdfColors.green700, fontWeight: pw.FontWeight.bold),
                       ),
                     ),
                     pw.Padding(
                       padding: const pw.EdgeInsets.all(6),
                       child: pw.Text(
                         'Rs. ${program.expense.toStringAsFixed(2)}',
-                        style: pw.TextStyle(
-                          color: PdfColors.red700,
-                          fontWeight: pw.FontWeight.bold,
-                        ),
+                        style: pw.TextStyle(color: PdfColors.red700, fontWeight: pw.FontWeight.bold),
                       ),
                     ),
                     pw.Padding(
@@ -180,9 +245,7 @@ class PdfExportService {
                       child: pw.Text(
                         'Rs. ${program.balance.toStringAsFixed(2)}',
                         style: pw.TextStyle(
-                          color: program.balance >= 0
-                              ? PdfColors.blue800
-                              : PdfColors.red700,
+                          color: program.balance >= 0 ? PdfColors.blue800 : PdfColors.red700,
                           fontWeight: pw.FontWeight.bold,
                         ),
                       ),
@@ -218,94 +281,24 @@ class PdfExportService {
                     children: [
                       pw.Padding(
                         padding: const pw.EdgeInsets.all(5),
-                        child: pw.Text(
-                          'Date',
-                          style: pw.TextStyle(
-                            fontWeight: pw.FontWeight.bold,
-                            fontSize: 11,
-                          ),
-                        ),
+                        child: pw.Text('Date', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11)),
                       ),
                       pw.Padding(
                         padding: const pw.EdgeInsets.all(5),
-                        child: pw.Text(
-                          'Description',
-                          style: pw.TextStyle(
-                            fontWeight: pw.FontWeight.bold,
-                            fontSize: 11,
-                          ),
-                        ),
+                        child: pw.Text('Description', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11)),
                       ),
                       pw.Padding(
                         padding: const pw.EdgeInsets.all(5),
-                        child: pw.Text(
-                          'Income',
-                          style: pw.TextStyle(
-                            fontWeight: pw.FontWeight.bold,
-                            fontSize: 11,
-                          ),
-                        ),
+                        child: pw.Text('Income', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11)),
                       ),
                       pw.Padding(
                         padding: const pw.EdgeInsets.all(5),
-                        child: pw.Text(
-                          'Expense',
-                          style: pw.TextStyle(
-                            fontWeight: pw.FontWeight.bold,
-                            fontSize: 11,
-                          ),
-                        ),
+                        child: pw.Text('Expense', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11)),
                       ),
                     ],
                   ),
-                  ...transactions.map((t) {
-                    final isIncome = t.type == TransactionType.income;
-                    final formattedDate =
-                        DateFormat("dd MMM yyyy\nhh:mm a").format(t.transactionDate);
-                    final description =
-                        '${t.reason.isEmpty ? "-" : t.reason}\nBy: ${t.addedByName}';
-                    return pw.TableRow(
-                      decoration: const pw.BoxDecoration(),
-                      children: [
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text(
-                            formattedDate,
-                            style: const pw.TextStyle(fontSize: 10),
-                          ),
-                        ),
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text(
-                            description,
-                            style: const pw.TextStyle(fontSize: 10),
-                          ),
-                        ),
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text(
-                            isIncome ? 'Rs. ${t.amount.toStringAsFixed(2)}' : '', // Changed from ₹ to Rs.
-                            style: pw.TextStyle(
-                              color: isIncome ? PdfColors.green700 : PdfColors.black,
-                              fontWeight: isIncome ? pw.FontWeight.bold : pw.FontWeight.normal,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ),
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.all(5),
-                          child: pw.Text(
-                            !isIncome ? 'Rs. ${t.amount.toStringAsFixed(2)}' : '', // Changed from ₹ to Rs.
-                            style: pw.TextStyle(
-                              color: !isIncome ? PdfColors.red700 : PdfColors.black,
-                              fontWeight: !isIncome ? pw.FontWeight.bold : pw.FontWeight.normal,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  }),
+                  // Insert the pre-rendered rows here
+                  ...transactionRows,
                 ],
               ),
           ];

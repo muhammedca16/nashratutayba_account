@@ -45,7 +45,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
       currentProgramProvider(widget.programId).future,
     );
     final allTransactions = await ref.read(
-      transactionProvider(widget.programId).future,
+      transactionProvider((programId: widget.programId, limit: null)).future,
     );
 
     final filteredTransactions = allTransactions.where((transaction) {
@@ -58,7 +58,9 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
           (filter == TransactionFilter.income &&
               transaction.type == TransactionType.income) ||
           (filter == TransactionFilter.expense &&
-              transaction.type == TransactionType.expense);
+              transaction.type == TransactionType.expense) ||
+          (filter == TransactionFilter.offer &&
+              transaction.type == TransactionType.offer);
 
       final now = DateTime.now();
       bool matchesDate = true;
@@ -206,9 +208,8 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+      body:  ListView(
+          padding: const EdgeInsets.all(16),
           children: [
             programAsync.when(
               loading: () => const CircularProgressIndicator(),
@@ -223,7 +224,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
-                              "Income",
+                              "വരവ്",
                               style: TextStyle(
                                 color: Colors.green,
                                 fontWeight: FontWeight.bold,
@@ -237,7 +238,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
-                              "Expense",
+                              "ചെലവ്",
                               style: TextStyle(
                                 color: Colors.red,
                                 fontWeight: FontWeight.bold,
@@ -251,7 +252,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
-                              "Balance",
+                              "ബാലൻസ്",
                               style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                             Text(
@@ -263,6 +264,21 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                             ),
                           ],
                         ),
+                        const Divider(),
+                        if (program.offer > 0) ...[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              "ഓഫർ",
+                              style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
+                            ),
+                            Text(
+                              "₹ ${program.offer.toStringAsFixed(2)}",
+                            ),
+                          ],
+                        ),
+                        ]
                       ],
                     ),
                   ),
@@ -286,7 +302,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                       },
                     ),
                     ChoiceChip(
-                      label: const Text("Income"),
+                      label: const Text("വരവ്"),
                       selected: filter == TransactionFilter.income,
                       onSelected: (_) {
                         ref.read(transactionFilterProvider.notifier).state =
@@ -294,11 +310,19 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                       },
                     ),
                     ChoiceChip(
-                      label: const Text("Expense"),
+                      label: const Text("ചെലവ്"),
                       selected: filter == TransactionFilter.expense,
                       onSelected: (_) {
                         ref.read(transactionFilterProvider.notifier).state =
                             TransactionFilter.expense;
+                      },
+                    ),
+                    ChoiceChip(
+                      label: const Text("ഓഫർ"),
+                      selected: filter == TransactionFilter.offer,
+                      onSelected: (_) {
+                        ref.read(transactionFilterProvider.notifier).state =
+                            TransactionFilter.offer;
                       },
                     ),
                   ],
@@ -377,11 +401,12 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                     .toLowerCase();
               },
             ),
+            
             const SizedBox(height: 16),
-            Expanded(child: TransactionList(programId: widget.programId)),
+            TransactionList(programId: widget.programId,),
+
           ],
         ),
-      ),
-    );
+      );
   }
 }

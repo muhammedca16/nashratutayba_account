@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:institution_account/features/home/presentation/widgets/app_drawer.dart';
 import 'package:institution_account/features/home/presentation/widgets/home_header.dart';
 import 'package:institution_account/features/home/presentation/widgets/program_carousel.dart';
 import 'package:institution_account/features/home/presentation/widgets/program_search.dart';
 import 'package:institution_account/features/home/presentation/widgets/program_sort_button.dart';
-import 'package:institution_account/features/home/presentation/widgets/recent_transaction.dart';
 import 'package:institution_account/features/programs/providers/sorted_program_provider.dart';
 
 import '../../../../core/services/local_user_service.dart';
@@ -50,7 +48,6 @@ class _HomePageState extends ConsumerState<HomePage> {
     final programsAsync = ref.watch(sortedProgramsProvider);
 
     return Scaffold(
-      drawer: const AppDrawer(),
 
       body: SafeArea(
         child: SingleChildScrollView(
@@ -141,36 +138,36 @@ class _HomePageState extends ConsumerState<HomePage> {
               // ===========================
               // RECENT ACTIVITY
               // ===========================
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    const Text(
-                      "Recent Activity",
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+              // Padding(
+              //   padding: const EdgeInsets.symmetric(horizontal: 20),
+              //   child: Row(
+              //     children: [
+              //       const Text(
+              //         "Recent Activity",
+              //         style: TextStyle(
+              //           fontSize: 24,
+              //           fontWeight: FontWeight.bold,
+              //         ),
+              //       ),
 
-                    const Spacer(),
+              //       const Spacer(),
 
-                    TextButton(
-                      onPressed: () {
-                        context.push('/recent-transactions');
-                      },
-                      child: const Text("View All"),
-                    ),
-                  ],
-                ),
-              ),
+              //       TextButton(
+              //         onPressed: () {
+              //           context.push('/recent-transactions');
+              //         },
+              //         child: const Text("View All"),
+              //       ),
+              //     ],
+              //   ),
+              // ),
 
-              const SizedBox(height: 8),
+              // const SizedBox(height: 8),
 
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: RecentTransactions(),
-              ),
+              // const Padding(
+              //   padding: EdgeInsets.symmetric(horizontal: 20),
+              //   child: RecentTransactions(),
+              // ),
             ],
           ),
         ),

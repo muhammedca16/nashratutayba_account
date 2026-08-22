@@ -23,7 +23,7 @@ class ProgramDashboardActions extends StatelessWidget {
             Expanded(
               child: DashboardActionCard(
                 icon: Icons.add_circle,
-                title: "Income",
+                title: "വരവ്",
                 color: Colors.green,
                 onTap: () {
                   context.push(
@@ -41,7 +41,7 @@ class ProgramDashboardActions extends StatelessWidget {
             Expanded(
               child: DashboardActionCard(
                 icon: Icons.remove_circle,
-                title: "Expense",
+                title: "ചെലവ്",
                 color: Colors.red,
                 onTap: () {
                   context.push(
@@ -55,25 +55,63 @@ class ProgramDashboardActions extends StatelessWidget {
                 },
               ),
             ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: DashboardActionCard(
+                icon: Icons.local_offer,
+                title: "ഓഫർ",
+                color: Colors.orange,
+                onTap: () {
+                  context.push(
+                    '/add-transaction',
+                    extra: {
+                      'programId': programId,
+                      'programName': programName,
+                      'type': TransactionType.offer,
+                    },
+                  );
+                },
+              ),
+            ),
+            
           ],
         ),
-
-        const SizedBox(height: 12),
-
+        const SizedBox(width: 12),
         Row(
           children: [
             Expanded(
               child: DashboardActionCard(
-                icon: Icons.receipt_long,
-                title: "Transactions",
+                icon: Icons.history_outlined,
+                title: "ഇടപാടുകൾ",
                 color: Colors.blue,
                 onTap: () {
                   context.push('/transactions/$programId');
                 },
               ),
             ),
-          ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: DashboardActionCard(
+                icon: Icons.receipt_long,
+                title: "റിപ്പോർട്ട്",
+                color: Colors.blue,
+                onTap: () {
+                  context.push(
+                    '/report',
+                    extra: {
+                      'programId': programId,
+                      'programName': programName,
+                    },
+                  );
+                },
+              ),
+            ),
+
+          ]
         ),
+
+        const SizedBox(height: 12),
+
       ],
     );
   }

@@ -15,14 +15,15 @@ import 'transaction_tile.dart';
 
 class TransactionList extends ConsumerWidget {
   final String programId;
+  final int? limit; // Limit the number of transactions displayed
 
-  const TransactionList({super.key, required this.programId});
+  const TransactionList({super.key, required this.programId, this.limit});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final search = ref.watch(transactionSearchProvider);
     final filter = ref.watch(transactionFilterProvider);
-    final transactions = ref.watch(transactionProvider(programId));
+    final transactions = ref.watch(transactionProvider((programId: programId, limit: limit)));
     final dateFilter = ref.watch(dateFilterProvider);
 
     return transactions.when(
@@ -42,7 +43,9 @@ class TransactionList extends ConsumerWidget {
               (filter == TransactionFilter.income &&
                   transaction.type == TransactionType.income) ||
               (filter == TransactionFilter.expense &&
-                  transaction.type == TransactionType.expense);
+                  transaction.type == TransactionType.expense) ||
+              (filter == TransactionFilter.offer &&
+                  transaction.type == TransactionType.offer);
 
           final now = DateTime.now();
           bool matchesDate = true;
@@ -192,6 +195,7 @@ Future<void> _showDeleteDialog(
         SnackBar(
           content: const Text("Transaction deleted"),
           duration: const Duration(seconds: 3),
+          persist: false,
           action: SnackBarAction(
             label: "UNDO",
             onPressed: () async {

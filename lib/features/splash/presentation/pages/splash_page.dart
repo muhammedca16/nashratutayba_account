@@ -45,8 +45,7 @@ class _SplashPageState extends State<SplashPage> {
               text: "Login",
               icon: Icons.login,
               onPressed: () {
-                debugPrint(emailController.text);
-                debugPrint(passwordController.text);
+
               },
             ),
           ],

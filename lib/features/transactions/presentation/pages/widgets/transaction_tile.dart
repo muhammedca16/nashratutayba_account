@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:institution_account/app/app_colors.dart';
 import 'package:institution_account/features/transactions/models/transaction_type.dart';
 import 'package:institution_account/models/transaction_model.dart';
 import 'package:intl/intl.dart';
@@ -18,8 +19,11 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isIncome = transaction.type == TransactionType.income;
+    final isOffer = transaction.type == TransactionType.offer;
 
-    final color = isIncome ? Colors.green : Colors.red;
+    final color = isIncome
+        ? Colors.green
+        : (isOffer ? Colors.orange : Colors.red);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -45,7 +49,9 @@ class TransactionTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(
-              isIncome ? Icons.south_rounded : Icons.north_rounded,
+              isIncome
+                  ? Icons.south_rounded
+                  : (isOffer ? Icons.local_offer : Icons.north_rounded),
               color: color,
             ),
           ),
@@ -61,10 +67,10 @@ class TransactionTile extends StatelessWidget {
                     Expanded(
                       child: Text(
                         transaction.reason.isEmpty
-                            ? (isIncome ? "Income" : "Expense")
+                            ? (isIncome
+                                  ? "Income"
+                                  : (isOffer ? "Offer" : "Expense"))
                             : transaction.reason,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -119,25 +125,27 @@ class TransactionTile extends StatelessWidget {
 
                 const SizedBox(height: 8),
 
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
+                Row(
                   children: [
-                    _Chip(
-                      icon: Icons.person_outline,
-                      text: transaction.addedByName,
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        _Chip(
+                          icon: Icons.person_outline,
+                          text: transaction.addedByName,
+                        ),
+                      ],
                     ),
-                    _Chip(
-                      icon: Icons.calendar_today_outlined,
-                      text: DateFormat(
-                        "dd MMM yyyy",
+                    const SizedBox(width: 8),
+                    Text(
+                      DateFormat(
+                        "dd MMM yyyy • hh:mm a",
                       ).format(transaction.transactionDate),
-                    ),
-                    _Chip(
-                      icon: Icons.access_time,
-                      text: DateFormat(
-                        "hh:mm a",
-                      ).format(transaction.transactionDate),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -170,16 +178,13 @@ class _Chip extends StatelessWidget {
           Icon(icon, size: 13, color: Colors.grey.shade700),
           const SizedBox(width: 4),
           Flexible(
-  child: Text(
-    text,
-    overflow: TextOverflow.ellipsis,
-    maxLines: 1,
-    style: const TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w500,
-    ),
-  ),
-),
+            child: Text(
+              text,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+            ),
+          ),
         ],
       ),
     );

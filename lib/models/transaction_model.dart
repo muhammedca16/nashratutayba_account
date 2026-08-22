@@ -42,7 +42,10 @@ class TransactionModel {
       programName: map['programName'] ?? '',
       type: map['type'] == 'income'
           ? TransactionType.income
-          : TransactionType.expense,
+          : map['type'] == 'expense'
+              ? TransactionType.expense
+              : TransactionType.offer
+          ,
       institutionId: map['institutionId'] ?? '',
     );
   }

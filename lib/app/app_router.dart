@@ -5,10 +5,13 @@ import 'package:institution_account/features/institution/presentation/pages/inst
 import 'package:institution_account/features/programs/presentation/pages/add_program_page.dart';
 import 'package:institution_account/features/programs/presentation/pages/programs_page.dart';
 import 'package:institution_account/features/programs/presentation/program_details_page.dart';
+import 'package:institution_account/features/report/presentation/page/add_report.dart';
+import 'package:institution_account/features/report/presentation/page/report_page.dart';
 import 'package:institution_account/features/settings/presentation/pages/device_user_page.dart';
 import 'package:institution_account/features/transactions/presentation/pages/transactions_page.dart';
 import 'package:institution_account/features/users/presentation/pages/add_edit_user_page.dart';
 import 'package:institution_account/features/users/presentation/pages/users_page.dart';
+import 'package:institution_account/models/report_model.dart';
 import 'package:institution_account/models/user_model.dart';
 import '../features/authentication/presentation/pages/login_page.dart';
 import '../features/authentication/presentation/pages/signup_page.dart';
@@ -85,6 +88,36 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/institution-settings',
       builder: (context, state) => const InstitutionSettingsPage(),
+    ),
+    GoRoute(
+      path: '/upsert-report',
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>;
+        final programId = data['programId'] as String;
+        final programName = data['programName'] as String;
+        final report =
+            data['report'] as ReportModel?; // Optional: null if adding
+
+        return UpsertReportScreen(
+          programId: programId,
+          programName: programName,
+          report: report,
+        );
+      },
+    ),
+
+    // REPORTS LIST ROUTE
+    GoRoute(
+      path: '/report',
+      builder: (context, state) {
+        // Safely extract the extra map passed from DashboardActionCard
+        final extra = (state.extra as Map<String, dynamic>?) ?? {};
+
+        return ReportScreen(
+          programId: extra['programId']?.toString() ?? '',
+          programName: extra['programName']?.toString() ?? 'Report',
+        );
+      },
     ),
   ],
 );

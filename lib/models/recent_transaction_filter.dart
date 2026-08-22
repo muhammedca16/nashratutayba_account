@@ -1,6 +1,6 @@
 import 'package:institution_account/models/recent_transaction_sort.dart';
 
-enum RecentTransactionType { all, income, expense }
+enum RecentTransactionType { all, income, expense, offer }
 
 enum RecentTransactionDate { all, today, week, month }
 

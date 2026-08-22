@@ -6,7 +6,6 @@ import 'package:institution_account/features/programs/presentation/pages/add_pro
 import 'package:institution_account/features/programs/presentation/widgets/program_dashboard_actions.dart';
 import 'package:institution_account/features/programs/providers/current_program_provider.dart';
 import 'package:institution_account/features/programs/providers/program_repository_provider.dart';
-import 'package:institution_account/features/transactions/presentation/pages/widgets/transaction_list.dart';
 import 'package:institution_account/features/programs/presentation/widgets/program_balance_card.dart';
 
 class ProgramDetailsPage extends ConsumerWidget {
@@ -171,28 +170,7 @@ class ProgramDetailsPage extends ConsumerWidget {
                   programId: program.id,
                   programName: program.name,
                 ),
-                const SizedBox(height: 20),
-
-                Row(
-                  children: [
-                    const Text(
-                      "Transactions",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      "Latest",
-                      style: TextStyle(color: Colors.grey.shade600),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                TransactionList(programId: program.id),
+                // TransactionList(programId: program.id, limit: 5), // Limit to 5 transactions
               ],
             ),
           );

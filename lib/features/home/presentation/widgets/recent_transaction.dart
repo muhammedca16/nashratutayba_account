@@ -36,10 +36,12 @@ class RecentTransactions extends ConsumerWidget {
           itemCount: list.length,
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
-            return RecentTransactionTile(transaction: list[index]);
+            final transaction = list[index];
+            return RecentTransactionTile(transaction: transaction);
           },
         );
       },
     );
   }
 }
+

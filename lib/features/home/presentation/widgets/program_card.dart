@@ -87,25 +87,54 @@ class ProgramCard extends StatelessWidget {
             ),
 
             const SizedBox(height: 28),
-
-            Text(
-              "Current Balance",
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.grey.shade600,
-                fontWeight: FontWeight.w500,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "നിലവിലെ ബാലൻസ്",
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                if (program.offer > 0) ...[
+                  const SizedBox(width: 20),
+                  const Text(
+                    "ഓഫർ",
+                    style: TextStyle(fontSize: 13,
+                    color: Color.fromARGB(255, 103, 102, 102),
+                    fontWeight: FontWeight.w500,),
+                  ),
+                ]
+              ],
             ),
 
             const SizedBox(height: 6),
 
-            Text(
-              "₹ ${program.balance.toStringAsFixed(0)}",
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                letterSpacing: -.5,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "₹ ${program.balance.toStringAsFixed(0)}",
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -.5,
+                  ),
+                ),
+                if (program.offer > 0) ...[
+                  const SizedBox(width: 20),
+                  Text(
+                    "₹ ${program.offer.toStringAsFixed(0)}",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.orange,
+                    ),
+                  ),
+                ]
+              ],
             ),
 
             const SizedBox(height: 24), // Replaced Spacer() with a fixed spacing
@@ -114,7 +143,7 @@ class ProgramCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _AmountCard(
-                    title: "Income",
+                    title: "വരവ്",
                     value: program.income,
                     color: Colors.green,
                     icon: Icons.south_rounded,
@@ -125,7 +154,7 @@ class ProgramCard extends StatelessWidget {
 
                 Expanded(
                   child: _AmountCard(
-                    title: "Expense",
+                    title: "ചെലവ്",
                     value: program.expense,
                     color: Colors.red,
                     icon: Icons.north_rounded,

@@ -73,6 +73,7 @@ class _AddProgramPageState
                     _descriptionController.text.trim(),
                 income: widget.program!.income,
                 expense: widget.program!.expense,
+                offer: widget.program!.offer,
                 createdAt: widget.program!.createdAt,
                 updatedAt: DateTime.now(),
               ),

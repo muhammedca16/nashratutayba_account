@@ -33,39 +33,11 @@ class AppDrawer extends StatelessWidget {
             ),
 
             ListTile(
-              leading: const Icon(Icons.folder),
-              title: const Text("Programs"),
-              onTap: () {
-                context.pop();
-                context.push('/add-programs');
-              },
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.people),
-              title: const Text("Users"),
-              onTap: () {
-                context.pop();
-                context.push('/users');
-              },
-            ),
-
-            ListTile(
               leading: const Icon(Icons.settings),
               title: const Text("Institution Settings"),
               onTap: () {
                 context.pop();
                 context.push('/institution-settings');
-              },
-            ),
-
-            const Divider(),
-
-            ListTile(
-              leading: const Icon(Icons.logout, color: Colors.red),
-              title: const Text("Logout", style: TextStyle(color: Colors.red)),
-              onTap: () {
-                // We'll implement logout in the next lesson.
               },
             ),
           ],

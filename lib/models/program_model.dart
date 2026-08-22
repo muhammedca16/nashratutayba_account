@@ -7,6 +7,7 @@ class ProgramModel {
 
   final double income;
   final double expense;
+  final double offer;
 
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -17,6 +18,7 @@ class ProgramModel {
     required this.description,
     required this.income,
     required this.expense,
+    required this.offer,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -30,6 +32,7 @@ class ProgramModel {
       description: map['description'] ?? '',
       income: (map['income'] ?? 0).toDouble(),
       expense: (map['expense'] ?? 0).toDouble(),
+      offer: (map['offer'] ?? 0).toDouble(),
       createdAt: (map['createdAt'] as Timestamp).toDate(),
       updatedAt: (map['updatedAt'] as Timestamp).toDate(),
     );
@@ -43,6 +46,7 @@ class ProgramModel {
       'expense': expense,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
+      'offer': offer,
     };
   }
 }

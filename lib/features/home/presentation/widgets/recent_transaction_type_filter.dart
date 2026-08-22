@@ -43,6 +43,15 @@ class RecentTransactionTypeFilter extends ConsumerWidget {
                 .setType(RecentTransactionType.expense);
           },
         ),
+        ChoiceChip(
+          label: const Text("Offer"),
+          selected: filter.type == RecentTransactionType.offer,
+          onSelected: (_) {
+            ref
+                .read(recentTransactionFilterProvider.notifier)
+                .setType(RecentTransactionType.offer);
+          },
+        ),
       ],
     );
   }

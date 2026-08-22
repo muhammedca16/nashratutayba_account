@@ -40,6 +40,7 @@ class TransactionRepository {
 
       double income = (data['income'] ?? 0).toDouble();
       double expense = (data['expense'] ?? 0).toDouble();
+      double offer = (data['offer'] ?? 0).toDouble();
 
       final transactionRef = transaction.id.isNotEmpty
           ? programRef.collection('transactions').doc(transaction.id)
@@ -49,14 +50,16 @@ class TransactionRepository {
 
       if (transaction.type == TransactionType.income) {
         income += transaction.amount;
-      } else {
+      } else if (transaction.type == TransactionType.expense) {
         expense += transaction.amount;
       }
+      else {offer += transaction.amount;}
 
       trx.update(programRef, {
         'income': income,
         'expense': expense,
         'balance': income - expense,
+        'offer': offer,
         'updatedAt': Timestamp.now(),
       });
     });
@@ -69,11 +72,16 @@ class TransactionRepository {
   Stream<List<TransactionModel>> getTransactions({
     required String institutionId,
     required String programId,
+    int? limit,
   }) {
-    return _collection(institutionId, programId)
-        .orderBy('transactionDate', descending: true)
-        .snapshots()
-        .map(
+    var query = _collection(institutionId, programId)
+        .orderBy('transactionDate', descending: true);
+
+    if (limit != null) {
+      query = query.limit(limit);
+    }
+
+    return query.snapshots().map(
           (snapshot) => snapshot.docs
               .map((doc) => TransactionModel.fromMap(doc.id, doc.data()))
               .toList(),
@@ -107,24 +115,30 @@ class TransactionRepository {
 
       double income = (data['income'] ?? 0).toDouble();
       double expense = (data['expense'] ?? 0).toDouble();
+      double offer = (data['offer'] ?? 0).toDouble();
 
       // Remove old transaction
       if (oldTransaction.type == TransactionType.income) {
         income -= oldTransaction.amount;
-      } else {
+      } else if (oldTransaction.type == TransactionType.expense) {
         expense -= oldTransaction.amount;
+      } else {
+        offer -= oldTransaction.amount;
       }
 
       // Add new transaction
       if (newTransaction.type == TransactionType.income) {
         income += newTransaction.amount;
-      } else {
+      } else if (newTransaction.type == TransactionType.expense) {
         expense += newTransaction.amount;
+      } else {
+        offer += newTransaction.amount;
       }
 
       trx.update(programRef, {
         'income': income,
         'expense': expense,
+        'offer': offer,
         'balance': income - expense,
         'updatedAt': Timestamp.now(),
       });
@@ -159,16 +173,19 @@ class TransactionRepository {
 
       double income = (data['income'] ?? 0).toDouble();
       double expense = (data['expense'] ?? 0).toDouble();
-
+      double offer = (data['offer'] ?? 0).toDouble();
       if (transaction.type == TransactionType.income) {
         income -= transaction.amount;
-      } else {
+      } else if (transaction.type == TransactionType.expense) {
         expense -= transaction.amount;
+      } else {
+        offer -= transaction.amount;
       }
 
       trx.update(programRef, {
         'income': income,
         'expense': expense,
+        'offer': offer,
         'balance': income - expense,
         'updatedAt': Timestamp.now(),
       });

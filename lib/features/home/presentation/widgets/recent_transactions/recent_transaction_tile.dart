@@ -12,8 +12,9 @@ class RecentTransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final income = transaction.type == TransactionType.income;
+    final offer = transaction.type == TransactionType.offer;
 
-    final color = income ? AppColors.success : AppColors.danger;
+    final color = income ? AppColors.success : (offer ? AppColors.warning : AppColors.danger);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -39,7 +40,7 @@ class RecentTransactionTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              income ? Icons.south_rounded : Icons.north_rounded,
+              income ? Icons.south_rounded : (offer ? Icons.local_offer : Icons.north_rounded),
               color: color,
               size: 22,
             ),
@@ -56,10 +57,8 @@ class RecentTransactionTile extends StatelessWidget {
                     Expanded(
                       child: Text(
                         transaction.reason.isEmpty
-                            ? (income ? "Income" : "Expense")
+                            ? (income ? "Income" : (offer ? "Offer" : "Expense"))
                             : transaction.reason,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -77,6 +76,7 @@ class RecentTransactionTile extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    
                   ],
                 ),
 

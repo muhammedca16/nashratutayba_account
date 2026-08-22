@@ -18,7 +18,7 @@ class ProgramBalanceCard extends StatelessWidget {
         child: Column(
           children: [
             const Text(
-              "Current Balance",
+              "നിലവിലെ ബാലൻസ്",
               style: TextStyle(color: Colors.grey, fontSize: 15),
             ),
 
@@ -32,6 +32,29 @@ class ProgramBalanceCard extends StatelessWidget {
                 color: balanceColor,
               ),
             ),
+            const SizedBox(height: 12),
+
+            if (program.offer > 0) ...[
+              Row(
+                mainAxisAlignment:
+                    MainAxisAlignment.center, // Aligned to center
+                children: [
+                  const Text(
+                    "ഓഫർ",
+                    style: TextStyle(color: Colors.grey, fontSize: 15),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    "₹ ${program.offer.toStringAsFixed(2)}",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12), // Optional spacing if it shows up
+            ],
 
             const SizedBox(height: 24),
 
@@ -39,7 +62,7 @@ class ProgramBalanceCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _AmountCard(
-                    title: "Income",
+                    title: "വരവ്",
                     amount: program.income,
                     color: Colors.green,
                     icon: Icons.arrow_downward,
@@ -50,7 +73,7 @@ class ProgramBalanceCard extends StatelessWidget {
 
                 Expanded(
                   child: _AmountCard(
-                    title: "Expense",
+                    title: "ചെലവ്",
                     amount: program.expense,
                     color: Colors.red,
                     icon: Icons.arrow_upward,
