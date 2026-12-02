@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:institution_account/features/transactions/models/transaction_type.dart';
 
@@ -16,6 +19,67 @@ class TransactionRepository {
         .collection('programs')
         .doc(programId)
         .collection('transactions');
+  }
+
+  DocumentReference<Map<String, dynamic>> _receiptDoc(
+    String institutionId,
+    String programId,
+    String transactionId,
+  ) {
+    return _firestore
+        .collection('institutions')
+        .doc(institutionId)
+        .collection('programs')
+        .doc(programId)
+        .collection('receipts')
+        .doc(transactionId);
+  }
+
+  String generateTransactionId({
+    required String institutionId,
+    required String programId,
+  }) {
+    return _collection(institutionId, programId).doc().id;
+  }
+
+  Future<void> saveReceipt({
+    required String institutionId,
+    required String programId,
+    required String transactionId,
+    required Uint8List bytes,
+  }) async {
+    final encoded = base64Encode(bytes);
+    if (encoded.length > 900000) {
+      throw Exception(
+        'Bill image is too large to save. Please choose a smaller photo.',
+      );
+    }
+
+    await _receiptDoc(institutionId, programId, transactionId).set({
+      'data': encoded,
+      'contentType': 'image/jpeg',
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<Uint8List?> getReceiptBytes({
+    required String institutionId,
+    required String programId,
+    required String transactionId,
+  }) async {
+    final doc =
+        await _receiptDoc(institutionId, programId, transactionId).get();
+    final data = doc.data()?['data'] as String?;
+    if (data == null || data.isEmpty) return null;
+    return base64Decode(data);
+  }
+
+  Future<void> deleteReceipt({
+    required String institutionId,
+    required String programId,
+    required String transactionId,
+  }) async {
+    await _receiptDoc(institutionId, programId, transactionId).delete();
   }
 
   // ===========================
@@ -52,8 +116,9 @@ class TransactionRepository {
         income += transaction.amount;
       } else if (transaction.type == TransactionType.expense) {
         expense += transaction.amount;
+      } else {
+        offer += transaction.amount;
       }
-      else {offer += transaction.amount;}
 
       trx.update(programRef, {
         'income': income,

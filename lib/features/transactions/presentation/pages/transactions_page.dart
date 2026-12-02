@@ -1,8 +1,12 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:institution_account/app/app_colors.dart';
+import 'package:institution_account/core/widgets/cashflow_split_bar.dart';
 import 'package:institution_account/features/institution/providers/institution_provider.dart';
 import 'package:institution_account/features/programs/providers/current_program_provider.dart';
+import 'package:institution_account/features/programs/presentation/widgets/program_switcher_sheet.dart';
 import 'package:institution_account/features/transactions/models/date_filter.dart';
 import 'package:institution_account/features/transactions/models/transaction_filter.dart';
 import 'package:institution_account/features/transactions/models/transaction_type.dart';
@@ -176,8 +180,27 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Transactions"),
+        title: Text(
+          programAsync.maybeWhen(
+            data: (p) => p.name,
+            orElse: () => "Transactions",
+          ),
+        ),
         actions: [
+          IconButton(
+            tooltip: "Switch Program",
+            icon: const Icon(Icons.swap_horiz_rounded),
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => ProgramSwitcherSheet(
+                  currentProgramId: widget.programId,
+                  openTransactions: true,
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: _isSharingPdf
                 ? const SizedBox(
@@ -185,10 +208,10 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: AppColors.primary,
                     ),
                   )
-                : const Icon(Icons.share),
+                : const Icon(Icons.share_outlined),
             tooltip: "Share PDF",
             onPressed: (_isSharingPdf || _isGeneratingPdf) ? null : _sharePdf,
           ),
@@ -199,214 +222,373 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: AppColors.primary,
                     ),
                   )
-                : const Icon(Icons.picture_as_pdf),
+                : const Icon(Icons.picture_as_pdf_outlined),
             tooltip: "Export PDF",
             onPressed: (_isGeneratingPdf || _isSharingPdf) ? null : _exportPdf,
           ),
         ],
       ),
-      body:  ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            programAsync.when(
-              loading: () => const CircularProgressIndicator(),
-              error: (e, _) => Text(e.toString()),
-              data: (program) {
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
+      floatingActionButton: programAsync.hasValue
+          ? FloatingActionButton.extended(
+              onPressed: () {
+                final program = programAsync.value!;
+                context.push(
+                  '/add-transaction',
+                  extra: {
+                    'programId': program.id,
+                    'programName': program.name,
+                    'type': TransactionType.income,
+                  },
+                );
+              },
+              icon: const Icon(Icons.add_rounded),
+              label: const Text(
+                "Add Entry",
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+            )
+          : null,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 92),
+        children: [
+          programAsync.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+            error: (e, _) => Text(e.toString()),
+            data: (program) {
+              final isPositive = program.balance >= 0;
+              final balanceColor = isPositive
+                  ? AppColors.success
+                  : AppColors.danger;
+
+              return Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              "വരവ്",
-                              style: TextStyle(
-                                color: Colors.green,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text("₹ ${program.income.toStringAsFixed(2)}"),
-                          ],
+                        const Text(
+                          "ബാലൻസ്",
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                        const Divider(),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              "ചെലവ്",
-                              style: TextStyle(
-                                color: Colors.red,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text("₹ ${program.expense.toStringAsFixed(2)}"),
-                          ],
+                        Text(
+                          "₹ ${program.balance.toStringAsFixed(2)}",
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: balanceColor,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
-                        const Divider(),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              "ബാലൻസ്",
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              "₹ ${program.balance.toStringAsFixed(2)}",
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ],
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    CashflowSplitBar(
+                      income: program.income,
+                      expense: program.expense,
+                      height: 6,
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _SummaryPill(
+                            label: "വരവ്",
+                            amount: program.income,
+                            color: AppColors.success,
+                            background: AppColors.successLight,
+                            icon: Icons.south_west_rounded,
+                          ),
                         ),
-                        const Divider(),
-                        if (program.offer > 0) ...[
-                        Row(
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _SummaryPill(
+                            label: "ചെലവ്",
+                            amount: program.expense,
+                            color: AppColors.danger,
+                            background: AppColors.dangerLight,
+                            icon: Icons.north_east_rounded,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (program.offer > 0) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.warningLight,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
                               "ഓഫർ",
-                              style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                color: AppColors.warning,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                             Text(
                               "₹ ${program.offer.toStringAsFixed(2)}",
+                              style: const TextStyle(
+                                color: AppColors.warning,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
                             ),
                           ],
                         ),
-                        ]
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            Consumer(
-              builder: (context, ref, _) {
-                final filter = ref.watch(transactionFilterProvider);
-
-                return Wrap(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: const Text("All"),
-                      selected: filter == TransactionFilter.all,
-                      onSelected: (_) {
-                        ref.read(transactionFilterProvider.notifier).state =
-                            TransactionFilter.all;
-                      },
-                    ),
-                    ChoiceChip(
-                      label: const Text("വരവ്"),
-                      selected: filter == TransactionFilter.income,
-                      onSelected: (_) {
-                        ref.read(transactionFilterProvider.notifier).state =
-                            TransactionFilter.income;
-                      },
-                    ),
-                    ChoiceChip(
-                      label: const Text("ചെലവ്"),
-                      selected: filter == TransactionFilter.expense,
-                      onSelected: (_) {
-                        ref.read(transactionFilterProvider.notifier).state =
-                            TransactionFilter.expense;
-                      },
-                    ),
-                    ChoiceChip(
-                      label: const Text("ഓഫർ"),
-                      selected: filter == TransactionFilter.offer,
-                      onSelected: (_) {
-                        ref.read(transactionFilterProvider.notifier).state =
-                            TransactionFilter.offer;
-                      },
-                    ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            Consumer(
-              builder: (context, ref, _) {
-                final dateFilter = ref.watch(dateFilterProvider);
-
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      ChoiceChip(
-                        label: const Text("All"),
-                        selected: dateFilter == DateFilter.all,
-                        onSelected: (_) {
-                          ref.read(dateFilterProvider.notifier).state =
-                              DateFilter.all;
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        label: const Text("Today"),
-                        selected: dateFilter == DateFilter.today,
-                        onSelected: (_) {
-                          ref.read(dateFilterProvider.notifier).state =
-                              DateFilter.today;
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        label: const Text("Week"),
-                        selected: dateFilter == DateFilter.week,
-                        onSelected: (_) {
-                          ref.read(dateFilterProvider.notifier).state =
-                              DateFilter.week;
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        label: const Text("Month"),
-                        selected: dateFilter == DateFilter.month,
-                        onSelected: (_) {
-                          ref.read(dateFilterProvider.notifier).state =
-                              DateFilter.month;
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        label: const Text("Year"),
-                        selected: dateFilter == DateFilter.year,
-                        onSelected: (_) {
-                          ref.read(dateFilterProvider.notifier).state =
-                              DateFilter.year;
-                        },
                       ),
                     ],
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              decoration: InputDecoration(
-                hintText: "Search...",
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  ],
                 ),
-              ),
-              onChanged: (value) {
-                ref.read(transactionSearchProvider.notifier).state = value
-                    .toLowerCase();
-              },
-            ),
-            
-            const SizedBox(height: 16),
-            TransactionList(programId: widget.programId,),
+              );
+            },
+          ),
 
-          ],
+          const SizedBox(height: 14),
+
+          Consumer(
+            builder: (context, ref, _) {
+              final filter = ref.watch(transactionFilterProvider);
+
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _FilterChip(
+                      label: "All",
+                      selected: filter == TransactionFilter.all,
+                      selectedColor: AppColors.primary,
+                      onTap: () =>
+                          ref.read(transactionFilterProvider.notifier).state =
+                              TransactionFilter.all,
+                    ),
+                    const SizedBox(width: 8),
+                    _FilterChip(
+                      label: "വരവ്",
+                      selected: filter == TransactionFilter.income,
+                      selectedColor: AppColors.success,
+                      onTap: () =>
+                          ref.read(transactionFilterProvider.notifier).state =
+                              TransactionFilter.income,
+                    ),
+                    const SizedBox(width: 8),
+                    _FilterChip(
+                      label: "ചെലവ്",
+                      selected: filter == TransactionFilter.expense,
+                      selectedColor: AppColors.danger,
+                      onTap: () =>
+                          ref.read(transactionFilterProvider.notifier).state =
+                              TransactionFilter.expense,
+                    ),
+                    const SizedBox(width: 8),
+                    _FilterChip(
+                      label: "ഓഫർ",
+                      selected: filter == TransactionFilter.offer,
+                      selectedColor: AppColors.warning,
+                      onTap: () =>
+                          ref.read(transactionFilterProvider.notifier).state =
+                              TransactionFilter.offer,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+
+          const SizedBox(height: 10),
+
+          Consumer(
+            builder: (context, ref, _) {
+              final dateFilter = ref.watch(dateFilterProvider);
+
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _FilterChip(
+                      label: "All Dates",
+                      selected: dateFilter == DateFilter.all,
+                      selectedColor: AppColors.ledgerSlate,
+                      onTap: () => ref.read(dateFilterProvider.notifier).state =
+                          DateFilter.all,
+                    ),
+                    const SizedBox(width: 8),
+                    _FilterChip(
+                      label: "Today",
+                      selected: dateFilter == DateFilter.today,
+                      selectedColor: AppColors.ledgerSlate,
+                      onTap: () => ref.read(dateFilterProvider.notifier).state =
+                          DateFilter.today,
+                    ),
+                    const SizedBox(width: 8),
+                    _FilterChip(
+                      label: "Week",
+                      selected: dateFilter == DateFilter.week,
+                      selectedColor: AppColors.ledgerSlate,
+                      onTap: () => ref.read(dateFilterProvider.notifier).state =
+                          DateFilter.week,
+                    ),
+                    const SizedBox(width: 8),
+                    _FilterChip(
+                      label: "Month",
+                      selected: dateFilter == DateFilter.month,
+                      selectedColor: AppColors.ledgerSlate,
+                      onTap: () => ref.read(dateFilterProvider.notifier).state =
+                          DateFilter.month,
+                    ),
+                    const SizedBox(width: 8),
+                    _FilterChip(
+                      label: "Year",
+                      selected: dateFilter == DateFilter.year,
+                      selectedColor: AppColors.ledgerSlate,
+                      onTap: () => ref.read(dateFilterProvider.notifier).state =
+                          DateFilter.year,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+
+          const SizedBox(height: 14),
+
+          TextField(
+            decoration: const InputDecoration(
+              hintText: "Search by reason or amount...",
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            onChanged: (value) {
+              ref.read(transactionSearchProvider.notifier).state = value
+                  .toLowerCase();
+            },
+          ),
+
+          const SizedBox(height: 16),
+
+          TransactionList(programId: widget.programId),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryPill extends StatelessWidget {
+  final String label;
+  final double amount;
+  final Color color;
+  final Color background;
+  final IconData icon;
+
+  const _SummaryPill({
+    required this.label,
+    required this.amount,
+    required this.color,
+    required this.background,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: background.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 17, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: color,
+                  ),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "₹ ${amount.toStringAsFixed(2)}",
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                      color: color,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final Color selectedColor;
+  final VoidCallback onTap;
+
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.selectedColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      label: Text(
+        label,
+        style: TextStyle(
+          color: selected ? Colors.white : AppColors.textPrimary,
+          fontWeight: FontWeight.w600,
+          fontSize: 12.5,
         ),
-      );
+      ),
+      selected: selected,
+      showCheckmark: false,
+      selectedColor: selectedColor,
+      backgroundColor: AppColors.surface,
+      side: BorderSide(color: selected ? selectedColor : AppColors.border),
+      onSelected: (_) => onTap(),
+    );
   }
 }

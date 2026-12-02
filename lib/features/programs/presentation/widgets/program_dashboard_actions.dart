@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/app_colors.dart';
 import '../../../transactions/models/transaction_type.dart';
 import 'dashboard_action_card.dart';
 
@@ -17,14 +18,24 @@ class ProgramDashboardActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const Text(
+          "Quick Actions",
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: DashboardActionCard(
-                icon: Icons.add_circle,
+                icon: Icons.south_west_rounded,
                 title: "വരവ്",
-                color: Colors.green,
+                color: AppColors.success,
                 onTap: () {
                   context.push(
                     '/add-transaction',
@@ -40,9 +51,9 @@ class ProgramDashboardActions extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: DashboardActionCard(
-                icon: Icons.remove_circle,
+                icon: Icons.north_east_rounded,
                 title: "ചെലവ്",
-                color: Colors.red,
+                color: AppColors.danger,
                 onTap: () {
                   context.push(
                     '/add-transaction',
@@ -58,9 +69,9 @@ class ProgramDashboardActions extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: DashboardActionCard(
-                icon: Icons.local_offer,
+                icon: Icons.local_offer_outlined,
                 title: "ഓഫർ",
-                color: Colors.orange,
+                color: AppColors.warning,
                 onTap: () {
                   context.push(
                     '/add-transaction',
@@ -73,17 +84,16 @@ class ProgramDashboardActions extends StatelessWidget {
                 },
               ),
             ),
-            
           ],
         ),
-        const SizedBox(width: 12),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: DashboardActionCard(
-                icon: Icons.history_outlined,
+                icon: Icons.history_rounded,
                 title: "ഇടപാടുകൾ",
-                color: Colors.blue,
+                color: AppColors.primary,
                 onTap: () {
                   context.push('/transactions/$programId');
                 },
@@ -92,9 +102,9 @@ class ProgramDashboardActions extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: DashboardActionCard(
-                icon: Icons.receipt_long,
+                icon: Icons.receipt_long_rounded,
                 title: "റിപ്പോർട്ട്",
-                color: Colors.blue,
+                color: AppColors.accentRed,
                 onTap: () {
                   context.push(
                     '/report',
@@ -106,12 +116,8 @@ class ProgramDashboardActions extends StatelessWidget {
                 },
               ),
             ),
-
-          ]
+          ],
         ),
-
-        const SizedBox(height: 12),
-
       ],
     );
   }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 
+import 'package:institution_account/app/app_colors.dart';
 import 'package:institution_account/features/report/providers/report_provider.dart';
 import 'package:institution_account/features/report/providers/report_repository_provider.dart';
 import 'package:institution_account/models/report_model.dart';
@@ -171,10 +172,13 @@ class _ReportCardViewerState extends ConsumerState<ReportCardViewer> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 3,
-      margin: const EdgeInsets.only(bottom: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -184,15 +188,16 @@ class _ReportCardViewerState extends ConsumerState<ReportCardViewer> {
             // The Rich Text Viewer
             quill.QuillEditor.basic(
               controller: _viewerController,
-              config: const quill.QuillEditorConfig(
-              ),
+              config: const quill.QuillEditorConfig(),
             ),
-            
             const Divider(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                  ),
                   onPressed: () {
                     context.push(
                       '/upsert-report',
@@ -208,6 +213,9 @@ class _ReportCardViewerState extends ConsumerState<ReportCardViewer> {
                 ),
                 const SizedBox(width: 8),
                 TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.danger,
+                  ),
                   onPressed: () async {
                     final confirm = await showDialog<bool>(
                       context: context,
@@ -219,9 +227,13 @@ class _ReportCardViewerState extends ConsumerState<ReportCardViewer> {
                             onPressed: () => Navigator.pop(context, false),
                             child: const Text('Cancel'),
                           ),
-                          TextButton(
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.danger,
+                              minimumSize: const Size(84, 40),
+                            ),
                             onPressed: () => Navigator.pop(context, true),
-                            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+                            child: const Text('Delete'),
                           ),
                         ],
                       ),
@@ -238,8 +250,8 @@ class _ReportCardViewerState extends ConsumerState<ReportCardViewer> {
                       }
                     }
                   },
-                  icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
-                  label: const Text('Delete', style: TextStyle(color: Colors.red)),
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: const Text('Delete'),
                 ),
               ],
             ),

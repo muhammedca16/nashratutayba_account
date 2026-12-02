@@ -8,6 +8,8 @@ class ProgramModel {
   final double income;
   final double expense;
   final double offer;
+  final bool showOnHome;
+  final bool isCompleted;
 
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -19,6 +21,8 @@ class ProgramModel {
     required this.income,
     required this.expense,
     required this.offer,
+    this.showOnHome = false,
+    this.isCompleted = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -33,6 +37,8 @@ class ProgramModel {
       income: (map['income'] ?? 0).toDouble(),
       expense: (map['expense'] ?? 0).toDouble(),
       offer: (map['offer'] ?? 0).toDouble(),
+      showOnHome: map['showOnHome'] == true,
+      isCompleted: map['isCompleted'] == true,
       createdAt: (map['createdAt'] as Timestamp).toDate(),
       updatedAt: (map['updatedAt'] as Timestamp).toDate(),
     );
@@ -44,6 +50,8 @@ class ProgramModel {
       'description': description,
       'income': income,
       'expense': expense,
+      'showOnHome': showOnHome,
+      'isCompleted': isCompleted,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
       'offer': offer,

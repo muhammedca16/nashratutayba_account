@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:institution_account/core/widgets/primary_textfield.dart';
-import '../../../../core/widgets/primary_button.dart';
+
 import '../../../../app/app_colors.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../../../models/program_model.dart';
 import '../../providers/program_provider.dart';
 import '../../providers/program_repository_provider.dart';
@@ -20,18 +21,17 @@ class AddProgramPage extends ConsumerStatefulWidget {
   bool get isEditing => program != null;
 
   @override
-  ConsumerState<AddProgramPage> createState() =>
-      _AddProgramPageState();
+  ConsumerState<AddProgramPage> createState() => _AddProgramPageState();
 }
 
-class _AddProgramPageState
-    extends ConsumerState<AddProgramPage> {
+class _AddProgramPageState extends ConsumerState<AddProgramPage> {
   final _formKey = GlobalKey<FormState>();
 
   final _nameController = TextEditingController();
-  final _descriptionController =
-      TextEditingController();
+  final _descriptionController = TextEditingController();
 
+  bool _showOnHome = true;
+  bool _isCompleted = false;
   bool _isSaving = false;
 
   @override
@@ -40,8 +40,9 @@ class _AddProgramPageState
 
     if (widget.program != null) {
       _nameController.text = widget.program!.name;
-      _descriptionController.text =
-          widget.program!.description;
+      _descriptionController.text = widget.program!.description;
+      _showOnHome = widget.program!.showOnHome;
+      _isCompleted = widget.program!.isCompleted;
     }
   }
 
@@ -58,34 +59,30 @@ class _AddProgramPageState
     setState(() => _isSaving = true);
 
     try {
-      final uid =
-          FirebaseAuth.instance.currentUser!.uid;
+      final uid = FirebaseAuth.instance.currentUser!.uid;
 
       if (widget.isEditing) {
-        await ref
-            .read(programRepositoryProvider)
-            .updateProgram(
+        await ref.read(programRepositoryProvider).updateProgram(
               institutionId: uid,
               program: ProgramModel(
                 id: widget.program!.id,
                 name: _nameController.text.trim(),
-                description:
-                    _descriptionController.text.trim(),
+                description: _descriptionController.text.trim(),
                 income: widget.program!.income,
                 expense: widget.program!.expense,
                 offer: widget.program!.offer,
+                showOnHome: _showOnHome,
+                isCompleted: _isCompleted,
                 createdAt: widget.program!.createdAt,
                 updatedAt: DateTime.now(),
               ),
             );
       } else {
-        await ref
-            .read(programRepositoryProvider)
-            .addProgram(
+        await ref.read(programRepositoryProvider).addProgram(
               institutionId: uid,
               name: _nameController.text.trim(),
-              description:
-                  _descriptionController.text.trim(),
+              description: _descriptionController.text.trim(),
+              showOnHome: _showOnHome,
             );
       }
 
@@ -101,18 +98,15 @@ class _AddProgramPageState
 
       switch (e.code) {
         case 'unavailable':
-          message =
-              "No internet connection. Please try again.";
+          message = "No internet connection. Please try again.";
           break;
 
         case 'permission-denied':
-          message =
-              "You don't have permission to do this.";
+          message = "You don't have permission to do this.";
           break;
 
         default:
-          message =
-              e.message ?? "Something went wrong.";
+          message = e.message ?? "Something went wrong.";
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -137,85 +131,57 @@ class _AddProgramPageState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.isEditing
-              ? "Edit Program"
-              : "Add Program",
-        ),
+        title: Text(widget.isEditing ? "Edit Program" : "Add Program"),
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-
         child: Form(
           key: _formKey,
-
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
-
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius:
-                      BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: .04,
-                      ),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  gradient: AppColors.ledgerGradient,
+                  borderRadius: BorderRadius.circular(20),
                 ),
-
                 child: Row(
                   children: [
                     Container(
-                      width: 54,
-                      height: 54,
+                      width: 50,
+                      height: 50,
                       decoration: BoxDecoration(
-                        color: AppColors.primary
-                            .withValues(alpha: .10),
-                        borderRadius:
-                            BorderRadius.circular(16),
+                        color: Colors.white.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
                         Icons.folder_copy_rounded,
-                        color: AppColors.primary,
+                        color: Colors.white,
                       ),
                     ),
-
-                    const SizedBox(width: 16),
-
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.isEditing
-                                ? "Edit Program"
-                                : "Create Program",
+                            widget.isEditing ? "Edit Program" : "Create Program",
                             style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight:
-                                  FontWeight.bold,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
                             ),
                           ),
-
-                          const SizedBox(height: 4),
-
+                          const SizedBox(height: 3),
                           Text(
                             widget.isEditing
-                                ? "Update your program details."
-                                : "Create a program to track income and expenses.",
-                            style: TextStyle(
-                              color: Colors.grey.shade600,
+                                ? "Update your program ledger details."
+                                : "Create a ledger to track വരവ് & ചെലവ്.",
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
                             ),
                           ),
                         ],
@@ -224,86 +190,97 @@ class _AddProgramPageState
                   ],
                 ),
               ),
-
-              const SizedBox(height: 28),
-
+              const SizedBox(height: 20),
               Container(
-                padding:
-                    const EdgeInsets.all(20),
-
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius:
-                      BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: .04,
-                      ),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
                 ),
-
                 child: Column(
                   children: [
                     PrimaryTextField(
-                      controller:
-                          _nameController,
+                      controller: _nameController,
                       label: "Program Name",
-                      hint:
-                          "Enter program name",
-                      prefixIcon:
-                          Icons.folder_outlined,
+                      hint: "Enter program name",
+                      prefixIcon: Icons.folder_outlined,
                       validator: (value) {
-                        if (value == null ||
-                            value
-                                .trim()
-                                .isEmpty) {
+                        if (value == null || value.trim().isEmpty) {
                           return "Program name is required";
                         }
 
-                        if (value
-                                .trim()
-                                .length <
-                            3) {
+                        if (value.trim().length < 3) {
                           return "Minimum 3 characters";
                         }
 
                         return null;
                       },
                     ),
-
-                    const SizedBox(height: 20),
-
+                    const SizedBox(height: 16),
                     PrimaryTextField(
-                      controller:
-                          _descriptionController,
+                      controller: _descriptionController,
                       label: "Description",
-                      hint:
-                          "Optional description",
-                      prefixIcon:
-                          Icons.notes_rounded,
+                      hint: "Optional description",
+                      prefixIcon: Icons.notes_rounded,
                       maxLines: 4,
                     ),
+                    const SizedBox(height: 12),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      activeThumbColor: AppColors.primary,
+                      title: const Text(
+                        "Show on Home Screen",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14.5,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        "Unselected programs are still visible in All Programs",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      value: _showOnHome,
+                      onChanged: (value) {
+                        setState(() => _showOnHome = value);
+                      },
+                    ),
+                    if (widget.isEditing)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        activeThumbColor: AppColors.success,
+                        title: const Text(
+                          "Mark as Completed",
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14.5,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          "Completed programs move to the Completed tab in All Programs",
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        value: _isCompleted,
+                        onChanged: (value) {
+                          setState(() => _isCompleted = value);
+                        },
+                      ),
                   ],
                 ),
               ),
-
-              const SizedBox(height: 32),
-
+              const SizedBox(height: 24),
               PrimaryButton(
-                text: widget.isEditing
-                    ? "Update Program"
-                    : "Save Program",
-                icon: widget.isEditing
-                    ? Icons.edit_rounded
-                    : Icons.save_rounded,
+                text: widget.isEditing ? "Update Program" : "Save Program",
+                icon: widget.isEditing ? Icons.edit_rounded : Icons.save_rounded,
                 isLoading: _isSaving,
                 onPressed: _saveProgram,
               ),
-
               const SizedBox(height: 24),
             ],
           ),

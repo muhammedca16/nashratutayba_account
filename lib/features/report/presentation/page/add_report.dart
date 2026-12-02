@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
+import 'package:institution_account/app/app_colors.dart';
 import 'package:institution_account/features/report/providers/report_repository_provider.dart';
 import 'package:institution_account/models/report_model.dart';
 
@@ -127,33 +128,65 @@ class _UpsertReportScreenState extends ConsumerState<UpsertReportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Program: ${widget.programName}',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.folder_outlined,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      widget.programName,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
 
             // Ready-made Rich Text Toolbar!
             // The New Toolbar (v10+)
-            quill.QuillSimpleToolbar(
-              controller: _controller,
-              config: const quill.QuillSimpleToolbarConfig(
-                showFontFamily: false,
-                showSearchButton: false,
-                showInlineCode: false,
-                showCodeBlock: false,
-                showStrikeThrough: false,
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: quill.QuillSimpleToolbar(
+                controller: _controller,
+                config: const quill.QuillSimpleToolbarConfig(
+                  showFontFamily: false,
+                  showSearchButton: false,
+                  showInlineCode: false,
+                  showCodeBlock: false,
+                  showStrikeThrough: false,
+                ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
 
             // Rich Text Editor Canvas
             Expanded(
               child: Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade300),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.surface,
+                  border: Border.all(color: AppColors.border),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: quill.QuillEditor.basic(
                   controller: _controller,

@@ -9,15 +9,19 @@ class TransactionModel {
   /// Actual date of the transaction
   final DateTime transactionDate;
 
-  /// UID of the user who added the transaction
+  /// Name of the operator who added the transaction
   final String addedByName;
 
-  /// Program information (used for Home Recent Transactions)
+  /// Program information
   final String programId;
   final String programName;
 
   final TransactionType type;
   final String institutionId;
+
+  /// Optional legacy download URL or Firestore receipt flag
+  final String receiptUrl;
+  final bool hasReceipt;
 
   const TransactionModel({
     required this.id,
@@ -29,9 +33,14 @@ class TransactionModel {
     required this.programName,
     required this.type,
     required this.institutionId,
+    this.receiptUrl = '',
+    this.hasReceipt = false,
   });
 
+  bool get hasBill => hasReceipt || receiptUrl.isNotEmpty;
+
   factory TransactionModel.fromMap(String id, Map<String, dynamic> map) {
+    final url = map['receiptUrl'] ?? '';
     return TransactionModel(
       id: id,
       amount: (map['amount'] as num).toDouble(),
@@ -44,9 +53,10 @@ class TransactionModel {
           ? TransactionType.income
           : map['type'] == 'expense'
               ? TransactionType.expense
-              : TransactionType.offer
-          ,
+              : TransactionType.offer,
       institutionId: map['institutionId'] ?? '',
+      receiptUrl: url,
+      hasReceipt: map['hasReceipt'] == true || url.isNotEmpty,
     );
   }
 
@@ -60,6 +70,8 @@ class TransactionModel {
       'programName': programName,
       'type': type.name,
       'institutionId': institutionId,
+      'receiptUrl': receiptUrl,
+      'hasReceipt': hasReceipt,
     };
   }
 }

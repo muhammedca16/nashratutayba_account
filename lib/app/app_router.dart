@@ -1,6 +1,5 @@
 import 'package:go_router/go_router.dart';
 import 'package:institution_account/features/home/presentation/pages/home_page.dart';
-import 'package:institution_account/features/home/presentation/pages/recent_transactions_page.dart';
 import 'package:institution_account/features/institution/presentation/pages/institution_settings_page.dart';
 import 'package:institution_account/features/programs/presentation/pages/add_program_page.dart';
 import 'package:institution_account/features/programs/presentation/pages/programs_page.dart';
@@ -72,10 +71,6 @@ final appRouter = GoRouter(
 
         return TransactionsPage(programId: programId);
       },
-    ),
-    GoRoute(
-      path: '/recent-transactions',
-      builder: (context, state) => const RecentTransactionsPage(),
     ),
     GoRoute(path: '/users', builder: (context, state) => const UsersPage()),
     GoRoute(

@@ -1,5 +1,5 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:institution_account/features/authentication/providers/current_user_provider.dart';
 import 'package:institution_account/features/transactions/providers/transaction_repository_provider.dart';
 import 'package:institution_account/models/transaction_model.dart';
 
@@ -8,13 +8,15 @@ final transactionProvider =
       List<TransactionModel>,
       ({String programId, int? limit})
     >((ref, args) {
-      final uid = FirebaseAuth.instance.currentUser!.uid;
+      final user = ref.watch(currentUserProvider);
+      if (user == null) {
+        return Stream.value([]);
+      }
 
-      // Use args.programId and args.limit
       return ref
-          .read(transactionRepositoryProvider)
+          .watch(transactionRepositoryProvider)
           .getTransactions(
-            institutionId: uid,
+            institutionId: user.uid,
             programId: args.programId,
             limit: args.limit,
           );

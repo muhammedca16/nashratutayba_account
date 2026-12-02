@@ -98,7 +98,7 @@ class _ProgramSearchState extends State<ProgramSearch> {
             child: ListView.separated(
               shrinkWrap: true,
               itemCount: filtered.length,
-              separatorBuilder: (_, __) =>
+              separatorBuilder: (_, _) =>
                   Divider(height: 1, color: Colors.grey.shade200),
               itemBuilder: (context, index) {
                 final program = filtered[index];

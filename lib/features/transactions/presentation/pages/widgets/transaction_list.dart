@@ -11,6 +11,8 @@ import 'package:institution_account/features/transactions/providers/transaction_
 import 'package:institution_account/features/transactions/providers/transaction_repository_provider.dart';
 import 'package:institution_account/features/transactions/providers/transaction_search_provider.dart';
 import 'package:institution_account/models/transaction_model.dart';
+import 'package:intl/intl.dart';
+import '../receipt_viewer_page.dart';
 import 'transaction_tile.dart';
 
 class TransactionList extends ConsumerWidget {
@@ -111,12 +113,34 @@ class TransactionList extends ConsumerWidget {
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 10),
           itemCount: filtered.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 4),
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
           itemBuilder: (context, index) {
             final transaction = filtered[index];
 
             return TransactionTile(
               transaction: transaction,
+              onViewReceipt: transaction.hasBill
+                  ? () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          fullscreenDialog: true,
+                          builder: (_) => ReceiptViewerPage(
+                            imageUrl: transaction.receiptUrl.isNotEmpty
+                                ? transaction.receiptUrl
+                                : null,
+                            institutionId: transaction.institutionId,
+                            programId: transaction.programId,
+                            transactionId: transaction.id,
+                            title: transaction.reason.isEmpty
+                                ? 'Bill / Receipt'
+                                : transaction.reason,
+                            subtitle:
+                                '₹${transaction.amount.toStringAsFixed(0)} • ${DateFormat("dd MMM yyyy").format(transaction.transactionDate)}',
+                          ),
+                        ),
+                      );
+                    }
+                  : null,
               onEdit: () {
                 context.push(
                   '/add-transaction',
@@ -149,6 +173,10 @@ Future<void> _showDeleteDialog(
     context: context,
     builder: (context) {
       return AlertDialog(
+        title: const Text("Delete Transaction"),
+        content: const Text(
+          "Are you sure you want to delete this transaction?",
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         actions: [
           TextButton(
@@ -160,6 +188,7 @@ Future<void> _showDeleteDialog(
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Colors.red,
+              minimumSize: const Size(88, 42),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),

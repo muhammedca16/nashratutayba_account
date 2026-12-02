@@ -8,9 +8,11 @@ final currentProgramProvider = StreamProvider.family<ProgramModel, String>((
   ref,
   programId,
 ) {
-  final uid = ref.read(currentUserProvider)!.uid;
+  final user = ref.watch(currentUserProvider);
+  if (user == null) {
+    return const Stream.empty();
+  }
 
-  final repo = ref.read(programRepositoryProvider);
-
-  return repo.getProgram(institutionId: uid, programId: programId);
+  final repo = ref.watch(programRepositoryProvider);
+  return repo.getProgram(institutionId: user.uid, programId: programId);
 });

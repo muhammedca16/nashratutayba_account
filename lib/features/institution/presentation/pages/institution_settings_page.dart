@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:institution_account/app/app_colors.dart';
 import 'package:institution_account/features/institution/providers/institution_provider.dart';
 import 'package:institution_account/features/institution/providers/institution_repository_provider.dart';
 
@@ -176,13 +177,13 @@ class _InstitutionSettingsPageState
                       children: [
                         CircleAvatar(
                           radius: 50,
-                          backgroundColor: Colors.blue.shade100,
+                          backgroundColor: AppColors.primaryLight,
                           backgroundImage: imageProvider,
                           child: imageProvider == null
                               ? const Icon(
                                   Icons.account_balance,
-                                  size: 50,
-                                  color: Colors.blue,
+                                  size: 46,
+                                  color: AppColors.primary,
                                 )
                               : null,
                         ),
@@ -191,12 +192,12 @@ class _InstitutionSettingsPageState
                           right: 0,
                           child: InkWell(
                             onTap: _pickImage,
-                            child: CircleAvatar(
+                            child: const CircleAvatar(
                               radius: 18,
-                              backgroundColor: Theme.of(context).primaryColor,
-                              child: const Icon(
+                              backgroundColor: AppColors.accentRed,
+                              child: Icon(
                                 Icons.camera_alt,
-                                size: 18,
+                                size: 17,
                                 color: Colors.white,
                               ),
                             ),
